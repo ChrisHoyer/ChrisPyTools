@@ -7,4 +7,5 @@ Examples
     plt_example
     sigproc_example
     controltheory_example
+    mutualsync_example
     utils_example

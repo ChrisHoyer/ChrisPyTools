@@ -1,9 +1,20 @@
 import numpy as np
 
 
-def Digitalize_Data( data, clock, chipselect=[], edge_trigger="rising", 
-                    high_val=1, low_val=0, trigger_val=0.5, threshold_high=2, threshold_low=0.8,
-                    onlyDigi=False, debug=False, muteWarnings=True ):
+def Digitalize_Data(
+    data,
+    clock,
+    chipselect=(),
+    edge_trigger="rising",
+    high_val=1,
+    low_val=0,
+    trigger_val=0.5,
+    threshold_high=2,
+    threshold_low=0.8,
+    onlyDigi=False,
+    debug=False,
+    muteWarnings=True,
+):
     """
     Convert analog data streams into a digital bit stream using clock edge sampling.
 
@@ -76,7 +87,7 @@ def Digitalize_Data( data, clock, chipselect=[], edge_trigger="rising",
             else:
                 digital[i] = v
                 errors.append(i)
-                
+
                 if not muteWarnings:
                     print(f"Value {v} at index {i} ignored (not in valid range).")
 
@@ -125,16 +136,19 @@ def Digitalize_Data( data, clock, chipselect=[], edge_trigger="rising",
 
     if not CS:
         binary_data = data_dig[clk_edges]
-        
+
         if debug:
-            debug_return = [ { 'data_dig': data_dig,
-                            'data': data,
-                            'clk_dig': clk_dig,
-                            'clk': clock,
-                            'clk_edge': clk_edges,
-                            'cs_start': 0,
-                            'cs_stop': len(data_dig)}
-                            ]
+            debug_return = [
+                {
+                    "data_dig": data_dig,
+                    "data": data,
+                    "clk_dig": clk_dig,
+                    "clk": clock,
+                    "clk_edge": clk_edges,
+                    "cs_start": 0,
+                    "cs_stop": len(data_dig),
+                }
+            ]
 
             return (binary_data, debug_return)
 
@@ -162,23 +176,32 @@ def Digitalize_Data( data, clock, chipselect=[], edge_trigger="rising",
         binary_data.append(data_dig[clk_in_window])
 
         if debug:
-            debug_return.append( { 'data_dig': data_dig,
-                                  'data': data,
-                                  'clk_dig': clk_dig,
-                                  'clk': clock,
-                                  'clk_edge': clk_in_window,
-                                  'cs_start': start,
-                                  'cs_stop': stop}
-                                )
-    
+            debug_return.append(
+                {
+                    "data_dig": data_dig,
+                    "data": data,
+                    "clk_dig": clk_dig,
+                    "clk": clock,
+                    "clk_edge": clk_in_window,
+                    "cs_start": start,
+                    "cs_stop": stop,
+                }
+            )
+
     if debug:
-            return (binary_data, debug_return)
-        
+        return (binary_data, debug_return)
+
     return binary_data
 
 
-def Extract_DigitalClock(WaveX, WaveY, edge_trigger="rising", trigger_val=0.5,
-                         threshold_high=0.01, threshold_low=0):
+def Extract_DigitalClock(
+    WaveX,
+    WaveY,
+    edge_trigger="rising",
+    trigger_val=0.5,
+    threshold_high=0.01,
+    threshold_low=0,
+):
     """
     Extract the clock period from an analog clock waveform.
 
@@ -202,9 +225,13 @@ def Extract_DigitalClock(WaveX, WaveY, edge_trigger="rising", trigger_val=0.5,
     """
     if edge_trigger not in ("rising", "falling"):
         raise ValueError("edge_trigger must be 'rising' or 'falling'")
-    digital, errors = Digitalize_Data(WaveY, [], onlyDigi=True,
-                                      threshold_high=threshold_high,
-                                      threshold_low=threshold_low)
+    digital, errors = Digitalize_Data(
+        WaveY,
+        [],
+        onlyDigi=True,
+        threshold_high=threshold_high,
+        threshold_low=threshold_low,
+    )
     WaveX = np.delete(np.asarray(WaveX), errors)
     high = np.delete(digital, errors) > trigger_val
     if edge_trigger == "falling":

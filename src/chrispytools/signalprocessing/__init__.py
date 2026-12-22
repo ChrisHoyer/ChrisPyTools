@@ -19,15 +19,29 @@ Available Functions:
 
 """
 
-from .MovingFilter import MovingFilter
-from .DigitalizeData import Digitalize_Data, Extract_DigitalClock
 from .DataReduction import Average, LimitDataset, XYZ_Plot
-from .Fitting import FindPoint_NextValue, FindPoint_FitFct, Linearization_Point, FitFct_Exp
+from .DigitalizeData import Digitalize_Data, Extract_DigitalClock
+from .Fitting import (
+    FindPoint_FitFct,
+    FindPoint_NextValue,
+    FitFct_Exp,
+    Linearization_Point,
+)
+from .MovingFilter import MovingFilter
 from .Spectrum import CMPLX2Format, FrequencyFiltering, Spectrum_Minimizer
 
 __all__ = [
-    'MovingFilter', 'Digitalize_Data', 'Extract_DigitalClock',
-    'Average', 'LimitDataset', 'XYZ_Plot',
-    'FindPoint_NextValue', 'FindPoint_FitFct', 'Linearization_Point', 'FitFct_Exp',
-    'CMPLX2Format', 'FrequencyFiltering', 'Spectrum_Minimizer'
+    "Average",
+    "CMPLX2Format",
+    "Digitalize_Data",
+    "Extract_DigitalClock",
+    "FindPoint_FitFct",
+    "FindPoint_NextValue",
+    "FitFct_Exp",
+    "FrequencyFiltering",
+    "LimitDataset",
+    "Linearization_Point",
+    "MovingFilter",
+    "Spectrum_Minimizer",
+    "XYZ_Plot",
 ]

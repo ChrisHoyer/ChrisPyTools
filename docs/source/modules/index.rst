@@ -22,6 +22,12 @@ This toolbox contains several modules for different purposes.
     controltheory/controltheory_fct
 
 .. toctree::
+    :caption: Mutual Synchronization
+    :maxdepth: 4
+    
+    mutualsync/mutualsync_fct
+
+.. toctree::
     :caption: Utilities
     :maxdepth: 4
     

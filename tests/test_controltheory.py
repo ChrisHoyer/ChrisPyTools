@@ -1,9 +1,11 @@
 """Run from the repo root: python -m unittest discover tests"""
+
 import sys
 import unittest
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -21,7 +23,9 @@ class EvaluationTest(unittest.TestCase):
         x = np.array([1j, 2.5j])
         for evaluation in ("lambdify", "subs"):
             np.testing.assert_allclose(
-                cth.Extract_Sympy_1Var(1 / (s + 1), x, evaluation=evaluation), 1 / (x + 1))
+                cth.Extract_Sympy_1Var(1 / (s + 1), x, evaluation=evaluation),
+                1 / (x + 1),
+            )
         np.testing.assert_array_equal(cth.Extract_Sympy_1Var(ONE * 3, [1, 2]), [3, 3])
         positive = sympy.Symbol("s", positive=True)
         self.assertEqual(cth.Extract_Sympy_1Var(2 * positive, 4.0), 8)
@@ -31,8 +35,7 @@ class EvaluationTest(unittest.TestCase):
     def test_heaviside_value(self):
         t = sympy.Symbol("t")
         for evaluation in ("lambdify", "subs"):
-            values = cth.Extract_Sympy_1Var(sympy.Heaviside(t), [-1, 0, 1], "t",
-                                            evaluation, Heaviside_Value=0.25)
+            values = cth.Extract_Sympy_1Var(sympy.Heaviside(t), [-1, 0, 1], "t", evaluation, Heaviside_Value=0.25)
             np.testing.assert_allclose(values, [0, 0.25, 1])
 
     def test_substitute_round_trip(self):
@@ -97,8 +100,7 @@ class SystemTest(unittest.TestCase):
 
     def test_step_response_underdamped(self):
         time = np.linspace(0, 8, 33)
-        _, response = cth.StepResponse(5 / (s**2 + 2.0 * s + 5.0), time, delay=0,
-                                       ax=plt.subplots()[1])
+        _, response = cth.StepResponse(5 / (s**2 + 2.0 * s + 5.0), time, delay=0, ax=plt.subplots()[1])
         expected = 1 - np.exp(-time) * (np.cos(2 * time) + np.sin(2 * time) / 2)
         np.testing.assert_allclose(self.values(response, time), expected, atol=1e-9)
 

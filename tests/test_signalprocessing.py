@@ -1,4 +1,5 @@
 """Run from the repo root: python -m unittest discover tests"""
+
 import sys
 import unittest
 from pathlib import Path
@@ -37,7 +38,10 @@ class SignalTest(unittest.TestCase):
             slow, fast = 2 + np.sin(2 * np.pi * 3 * t), np.cos(2 * np.pi * 40 * t)
             np.testing.assert_allclose(csig.FrequencyFiltering(slow + fast, 20, -1), slow, atol=1e-9)
             np.testing.assert_allclose(
-                csig.FrequencyFiltering(slow + fast, 20, 60, "Bandpass"), fast, atol=1e-9)
+                csig.FrequencyFiltering(slow + fast, 20, 60, "Bandpass"),
+                fast,
+                atol=1e-9,
+            )
 
     def test_linearization_uses_tolerance(self):
         x = np.linspace(0, 10, 101)
@@ -55,8 +59,7 @@ class SignalTest(unittest.TestCase):
     def test_linearization_ignores_noise(self):
         x = np.linspace(0, 5, 501)
         noise = 0.3 * np.random.default_rng(0).standard_normal(len(x))
-        clean, noisy = [csig.Linearization_Point(x, 1 + 2 * np.exp(0.5 * x) + n, 2.5, 0.02)[0]
-                        for n in (0, noise)]
+        clean, noisy = [csig.Linearization_Point(x, 1 + 2 * np.exp(0.5 * x) + n, 2.5, 0.02)[0] for n in (0, noise)]
         np.testing.assert_allclose(noisy[[0, -1]], clean[[0, -1]], atol=0.05)
 
     def test_fits(self):
@@ -69,7 +72,10 @@ class SignalTest(unittest.TestCase):
         x = np.linspace(0, 2, 30)
         for points in (None, "5:25", ":20"):
             np.testing.assert_allclose(
-                csig.FitFct_Exp(x, 1 + 2 * np.exp(0.5 * x), points), [1, 2, 0.5], rtol=1e-4)
+                csig.FitFct_Exp(x, 1 + 2 * np.exp(0.5 * x), points),
+                [1, 2, 0.5],
+                rtol=1e-4,
+            )
         self.assertEqual(csig.FindPoint_NextValue([0, 1, 2], [5, 6, 7], 1.2), 6)
 
     def test_data_reduction(self):
@@ -88,9 +94,12 @@ class SignalTest(unittest.TestCase):
         np.testing.assert_allclose(result["dB"], [20, 20])
 
     def test_spectrum_minimizer(self):
-        result = csig.Spectrum_Minimizer([[0, 0, 0, 1], [0, 1, 1, 1]],
-                                         [[0, 0, 3, -100], [0, 0, 0, 0]],
-                                         Freqsize=2, minmax=False)
+        result = csig.Spectrum_Minimizer(
+            [[0, 0, 0, 1], [0, 1, 1, 1]],
+            [[0, 0, 3, -100], [0, 0, 0, 0]],
+            Freqsize=2,
+            minmax=False,
+        )
         np.testing.assert_allclose(result["Max_Spectrum[dBm]"], [1, 0])
         np.testing.assert_allclose(result["Min_Spectrum[dBm]"], [0, 0])
         self.assertFalse(result["Lock_Estimation"])

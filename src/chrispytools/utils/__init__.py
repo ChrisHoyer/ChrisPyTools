@@ -14,6 +14,4 @@ These tools are designed for convenience in scientific computing, logging, and c
 from .EngNot import EngNot, RevEngNot
 from .ProgressBar import printProgressBar
 
-__all__ = [
-    'EngNot', 'RevEngNot', 'printProgressBar'
-]
+__all__ = ["EngNot", "RevEngNot", "printProgressBar"]

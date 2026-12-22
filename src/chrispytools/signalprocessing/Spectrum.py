@@ -53,13 +53,21 @@ def FrequencyFiltering(Data, pass_start, pass_end, filtertype="Bandstop"):
     Data = np.asarray(Data)
     spectrum = np.fft.rfft(Data)
     band = np.zeros(len(spectrum), dtype=bool)
-    band[pass_start:None if pass_end == -1 else pass_end] = True
+    band[pass_start : None if pass_end == -1 else pass_end] = True
     spectrum[band if filtertype == "Bandstop" else ~band] = 0
     return np.fft.irfft(spectrum, n=len(Data))
 
 
-def Spectrum_Minimizer(Freq_Matrix, Mag_Matrix, nanvalue=-100, minmax=True,
-                       Freqsize=30, Freq_min=0, Freq_max=1, diff_max_lock=40):
+def Spectrum_Minimizer(
+    Freq_Matrix,
+    Mag_Matrix,
+    nanvalue=-100,
+    minmax=True,
+    Freqsize=30,
+    Freq_min=0,
+    Freq_max=1,
+    diff_max_lock=40,
+):
     """
     Combine many spectra into maximum, mean and minimum spectrum.
 
@@ -110,7 +118,11 @@ def Spectrum_Minimizer(Freq_Matrix, Mag_Matrix, nanvalue=-100, minmax=True,
         filled = count[:, column] > 0
         if filled.any():
             values = total[filled, column] / count[filled, column]
-            maximum[column], mean[column], minimum[column] = values.max(), values.mean(), values.min()
+            maximum[column], mean[column], minimum[column] = (
+                values.max(),
+                values.mean(),
+                values.min(),
+            )
     if np.isnan(maximum).all():
         raise ValueError("No valid data")
 

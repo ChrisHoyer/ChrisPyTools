@@ -1,5 +1,7 @@
-from chrispytools.plot.base import BasePlot, parse_style
 import numpy as np
+
+from chrispytools.plot.base import BasePlot, parse_style
+
 
 def HistogramPlot(ax, Plot_list, X_label, Y_label, FreedmanDiacoins=True, **kwargs):
     """
@@ -9,7 +11,7 @@ def HistogramPlot(ax, Plot_list, X_label, Y_label, FreedmanDiacoins=True, **kwar
     applies the Freedman–Diaconis rule to determine optimal bin widths for the histogram.
     It integrates with :func:`chrispytools.plot.base.BasePlot` for consistent formatting
     and configuration.
-        
+
     Parameters
     ----------
     ax : matplotlib.axes.Axes
@@ -46,11 +48,11 @@ def HistogramPlot(ax, Plot_list, X_label, Y_label, FreedmanDiacoins=True, **kwar
         The updated axis object containing the histogram.
     """
 
-    def Process_Plot(ax, plot, Y_label, X_label):   
-                
+    def Process_Plot(ax, plot, Y_label, X_label):
+
         # check dimension of X-Axis if whole trace
         x_plot = plot[0]
-        
+
         userargs = parse_style(plot[3]) if len(plot) >= 4 else {}
 
         # rescaling of the x-axis required?
@@ -62,7 +64,7 @@ def HistogramPlot(ax, Plot_list, X_label, Y_label, FreedmanDiacoins=True, **kwar
             userargs.setdefault("bins", "fd")
 
         ax.hist(x_plot, label=plot[2], **userargs)
-        
+
         return ax, x_plot
 
     # call function and return

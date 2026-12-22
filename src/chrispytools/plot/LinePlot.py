@@ -1,7 +1,17 @@
 import numpy as np
 
-def VLinePlot(ax, xValue, xLabel, yDistance=0.5, yPos='up', color='r',
-              fontsize=6, horizontalalignment='center', **kwargs):
+
+def VLinePlot(
+    ax,
+    xValue,
+    xLabel,
+    yDistance=0.5,
+    yPos="up",
+    color="r",
+    fontsize=6,
+    horizontalalignment="center",
+    **kwargs,
+):
     """
     Draws a vertical line at a specified x-value on the given axis, with an optional label.
 
@@ -38,26 +48,43 @@ def VLinePlot(ax, xValue, xLabel, yDistance=0.5, yPos='up', color='r',
 
     # find y Position
     ylimits = ax.get_ylim()
-    ydistance = np.mean(np.ediff1d(ax.get_yticks())) * yDistance    
-    
+    ydistance = np.mean(np.ediff1d(ax.get_yticks())) * yDistance
+
     # up or down?
-    if yPos == 'up':
+    if yPos == "up":
         ylimits = ylimits[1]
         ydistance = abs(ydistance)
-    elif yPos == 'down':
+    elif yPos == "down":
         ylimits = ylimits[0]
         ydistance = -abs(ydistance)
-    elif yPos == 'center': 
+    elif yPos == "center":
         ylimits = (ylimits[1] - ylimits[0]) / 2 + ylimits[0]
 
-    # generate Text            
-    ax.text(xValue, ylimits + ydistance, xLabel, color=color,
-            fontsize=fontsize, horizontalalignment=horizontalalignment)  
+    # generate Text
+    ax.text(
+        xValue,
+        ylimits + ydistance,
+        xLabel,
+        color=color,
+        fontsize=fontsize,
+        horizontalalignment=horizontalalignment,
+    )
 
 
-def HLinePlot(ax, yValue, yLabel, xDistance=0.4, yDistance=0, xPos='right',
-              fontsize=6, verticalalignment='center', color='r',
-              TextBG="", TextBG_Pad=1.25, **kwargs):
+def HLinePlot(
+    ax,
+    yValue,
+    yLabel,
+    xDistance=0.4,
+    yDistance=0,
+    xPos="right",
+    fontsize=6,
+    verticalalignment="center",
+    color="r",
+    TextBG="",
+    TextBG_Pad=1.25,
+    **kwargs,
+):
     """
     Draws a horizontal line at a specified y-value on the given axis, with an optional label.
 
@@ -101,22 +128,28 @@ def HLinePlot(ax, yValue, yLabel, xDistance=0.4, yDistance=0, xPos='right',
 
     # find x Position
     xlimits = ax.get_xlim()
-    xdistance = np.mean(np.ediff1d(ax.get_xticks())) * xDistance    
-    
+    xdistance = np.mean(np.ediff1d(ax.get_xticks())) * xDistance
+
     # left, right or center?
-    if xPos == 'right':
+    if xPos == "right":
         xlimits = xlimits[1]
         xdistance = abs(xdistance)
-    elif xPos == 'left':
+    elif xPos == "left":
         xlimits = xlimits[0]
         xdistance = -abs(xdistance)
-    elif xPos == 'center': 
+    elif xPos == "center":
         xlimits = (xlimits[1] - xlimits[0]) / 2 + xlimits[0]
-         
-    # generate Text            
-    t = ax.text(xlimits + xdistance, yValueLabel, yLabel, color=color,
-                fontsize=fontsize, verticalalignment=verticalalignment,
-                horizontalalignment="center") 
-     
+
+    # generate Text
+    t = ax.text(
+        xlimits + xdistance,
+        yValueLabel,
+        yLabel,
+        color=color,
+        fontsize=fontsize,
+        verticalalignment=verticalalignment,
+        horizontalalignment="center",
+    )
+
     if TextBG:
-        t.set_bbox(dict(facecolor=TextBG, linewidth=0, pad=TextBG_Pad))
+        t.set_bbox({"facecolor": TextBG, "linewidth": 0, "pad": TextBG_Pad})

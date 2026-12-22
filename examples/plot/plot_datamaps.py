@@ -1,9 +1,10 @@
 import sys
-import numpy as np
+
 import matplotlib.pyplot as plt
+import numpy as np
 
 # If using from local source during development
-sys.path.insert(1, '../../src')
+sys.path.insert(1, "../../src")
 import chrispytools.plot as cpy
 
 # Create example grid data
@@ -14,23 +15,26 @@ X, Y = np.meshgrid(x, y)
 # 2D function with clear valleys (e.g., interference pattern)
 Z = np.sin(0.5 * X) * np.cos(2 * Y)
 
-# Plot data for PseudoColorPlot
+# Plot data for PseudoColorPlot: [ X-Grid, Y-Grid, Values, Label, kwargs ]
 plot_map = [[X, Y, Z, "2D Function", "cmap=viridis, rasterized=True"]]
 
-# Get Y-position of minimum Z for each X
-y_min = y[ np.argmin(Z, axis=0) ]
+
+# Get Y-position of minimum Z for each X (axis 0 runs along Y)
+y_min = y[np.argmin(Z, axis=0)]
 x_min = x
 
 # Compute minima along axis 1 (X-min for each Y)
-x_min2 = x[ np.argmin(Z, axis=1) ]
+x_min2 = x[np.argmin(Z, axis=1)]
 y_min2 = y
 
-minima_line = [ [x_min, y_min, "Min along Y", "color=red, linewidth=1"],
-                [x_min2, y_min2, "Min along X", "color=red, linewidth=1, linestyle=--"]
-            ]
+# Both minima as normal lines, to draw them on top of the map
+minima_line = [
+    [x_min, y_min, "Min along Y", "color=red, linewidth=1"],
+    [x_min2, y_min2, "Min along X", "color=red, linewidth=1, linestyle=--"],
+]
 
 
-# Define labels
+# Define labels: name, unit, scaling factor
 x_label = ["X Axis", "", 1]
 y_label = ["Y Axis", "", 1]
 

@@ -1,11 +1,25 @@
 import numpy as np
-import matplotlib.patches as patches
+from matplotlib import patches
+
 from chrispytools.plot.base import draw_flat_grid
 
-def FillPlot(ax, XAxis, YAxis1, YAxis2=None, XLimits=None, StickyLimits=True,
-              minor_gridcolor="#e8e8e8", major_gridcolor="#d0d0d0",
-              major_gridlw=1.2, minor_gridlw=1.0, minor_gridzorder=0, major_gridzorder=0,
-              FlatGridPlot=False, **kwargs):
+
+def FillPlot(
+    ax,
+    XAxis,
+    YAxis1,
+    YAxis2=None,
+    XLimits=None,
+    StickyLimits=True,
+    minor_gridcolor="#e8e8e8",
+    major_gridcolor="#d0d0d0",
+    major_gridlw=1.2,
+    minor_gridlw=1.0,
+    minor_gridzorder=0,
+    major_gridzorder=0,
+    FlatGridPlot=False,
+    **kwargs,
+):
     """
     Fills the area between two curves or between a curve and baseline on the given axis.
 
@@ -43,24 +57,23 @@ def FillPlot(ax, XAxis, YAxis1, YAxis2=None, XLimits=None, StickyLimits=True,
     # get old limits
     old_xlim = ax.get_xlim()
     old_ylim = ax.get_ylim()
-    
+
     # limits for x axis
     if XLimits is not None:
         Xstart = np.argmin(np.abs(XAxis - XLimits[0]))
         Xstop = np.argmin(np.abs(XAxis - XLimits[1]))
-        
-        XAxis = XAxis[Xstart:Xstop + 1]
-        YAxis1 = YAxis1[Xstart:Xstop + 1]
-        
+
+        XAxis = XAxis[Xstart : Xstop + 1]
+        YAxis1 = YAxis1[Xstart : Xstop + 1]
+
         if YAxis2 is not None:
-            YAxis2 = YAxis2[Xstart:Xstop + 1]
-        
-        
+            YAxis2 = YAxis2[Xstart : Xstop + 1]
+
     if YAxis2 is None:
         YAxis2 = np.zeros(len(YAxis1))
 
-    # generate Fill Pattern         
-    ax.fill_between(XAxis, YAxis1, YAxis2,  **kwargs)
+    # generate Fill Pattern
+    ax.fill_between(XAxis, YAxis1, YAxis2, **kwargs)
 
     # set old limits
     if StickyLimits:
@@ -68,12 +81,18 @@ def FillPlot(ax, XAxis, YAxis1, YAxis2=None, XLimits=None, StickyLimits=True,
         ax.set_ylim(old_ylim)
 
     if FlatGridPlot:
-        draw_flat_grid(ax, major_gridcolor, minor_gridcolor, major_gridlw, minor_gridlw,
-                       major_gridzorder, minor_gridzorder)
+        draw_flat_grid(
+            ax,
+            major_gridcolor,
+            minor_gridcolor,
+            major_gridlw,
+            minor_gridlw,
+            major_gridzorder,
+            minor_gridzorder,
+        )
 
 
-def RectanglePlot(ax, xCenter, xSpan, yCenter, ySpan,
-                   fullSpanY=False, StickyLimits=True, **kwargs):
+def RectanglePlot(ax, xCenter, xSpan, yCenter, ySpan, fullSpanY=False, StickyLimits=True, **kwargs):
     """
     Draws a rectangle patch centered at (xCenter, yCenter) with given width and height.
 
@@ -105,18 +124,18 @@ def RectanglePlot(ax, xCenter, xSpan, yCenter, ySpan,
     # get old limits
     old_xlim = ax.get_xlim()
     old_ylim = ax.get_ylim()
-    
+
     # calculate startpoints
-    xstart = xCenter - xSpan/2
-    ystart = yCenter - ySpan/2
-        
+    xstart = xCenter - xSpan / 2
+    ystart = yCenter - ySpan / 2
+
     if fullSpanY:
         ystart = min(old_ylim)
         ySpan = old_ylim[1] - old_ylim[0]
 
     # generate Rectangle
-    rect = patches.Rectangle((xstart,ystart),xSpan, ySpan, **kwargs)          
-    ax.add_patch(rect) 
+    rect = patches.Rectangle((xstart, ystart), xSpan, ySpan, **kwargs)
+    ax.add_patch(rect)
 
     # set old limits
     if StickyLimits:

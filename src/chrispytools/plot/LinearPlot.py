@@ -1,11 +1,13 @@
-from chrispytools.plot.base import BasePlot, parse_style
 import numpy as np
+
+from chrispytools.plot.base import BasePlot, parse_style
+
 
 def LinearPlot(ax, Plot_list, X_label, Y_label, **kwargs):
     """
     Prepares a basic X-Y linear plot using a standardized plot wrapper.
 
-    This function handles optional label scaling, user-defined line styles, and passes 
+    This function handles optional label scaling, user-defined line styles, and passes
     additional configuration to the :func:`chrispytools.plot.base.BasePlot` backend.
 
     Parameters
@@ -39,30 +41,30 @@ def LinearPlot(ax, Plot_list, X_label, Y_label, **kwargs):
     matplotlib.axes.Axes
         The updated axis object with the semi-logarithmic plot rendered.
     """
-    
+
     def Process_Plot(ax, plot, Y_label, X_label):
-                
+
         # check dimension of X-Axis if whole trace
         x_plot = plot[0]
-        
+
         # only one marker?
         if np.size(x_plot) > 1:
             y_plot = plot[1][0 : np.size(x_plot)]
         else:
             y_plot = plot[1]
-        
+
         userargs = parse_style(plot[3]) if len(plot) >= 4 else {}
 
         # rescaling of the y-axis required?
         if len(Y_label) == 3:
-            y_plot = [y_data*Y_label[2] for y_data in y_plot]
- 
+            y_plot = [y_data * Y_label[2] for y_data in y_plot]
+
         # rescaling of the x-axis required?
         if len(X_label) == 3:
-            x_plot = [x_data*X_label[2] for x_data in x_plot]
-            
+            x_plot = [x_data * X_label[2] for x_data in x_plot]
+
         ax.plot(x_plot, y_plot, label=plot[2], **userargs)
-        
+
         return ax, x_plot
 
     # call function and return

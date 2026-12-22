@@ -1,16 +1,17 @@
 """Run from the repo root: python -m unittest discover tests"""
+
 import sys
 import unittest
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import chrispytools.plot as cplt
-
 
 LABEL = ["a", ""]
 LINE = [[1, 2, 3], [1, 2, 3], "d"]
@@ -24,16 +25,29 @@ class PlotTest(unittest.TestCase):
         plt.close("all")
 
     def test_every_plot_draws(self):
-        for func in (cplt.LinearPlot, cplt.SemiLogXPlot, cplt.SemiLogYPlot,
-                     cplt.BarPlot, cplt.BarHPlot, cplt.HistogramPlot):
+        for func in (
+            cplt.LinearPlot,
+            cplt.SemiLogXPlot,
+            cplt.SemiLogYPlot,
+            cplt.BarPlot,
+            cplt.BarHPlot,
+            cplt.HistogramPlot,
+        ):
             func(plt.subplots()[1], [LINE], LABEL, LABEL)
         x, y = np.meshgrid(range(4), range(3))
         cplt.PseudoColorPlot(self.ax, [[x, y, x + y, "m"]], LABEL, LABEL, Legend=False)
         self.ax.figure.canvas.draw()
 
     def test_style_strings(self):
-        for style in ("zorder=-1", "color=0.5", "lw=1,", "dashes=(2,2)",
-                      "color=red, linestyle=--", "marker=.", "rasterized=False"):
+        for style in (
+            "zorder=-1",
+            "color=0.5",
+            "lw=1,",
+            "dashes=(2,2)",
+            "color=red, linestyle=--",
+            "marker=.",
+            "rasterized=False",
+        ):
             cplt.LinearPlot(self.ax, [LINE + [style]], LABEL, LABEL)
         self.ax.figure.canvas.draw()
         self.assertFalse(self.ax.lines[-1].get_rasterized())
@@ -83,13 +97,22 @@ class PlotTest(unittest.TestCase):
     def test_flat_grid(self):
         cplt.LinearPlot(self.ax, [[[0, 5, 10], [0, 1, 0], "old"]], LABEL, LABEL)
         for _ in range(2):  # a second call must not stack a second grid
-            cplt.LinearPlot(self.ax, [[[0, 10], [1, 0], "new"]], LABEL, LABEL,
-                            FlatGridPlot=True, XTicksLabel=2)
+            cplt.LinearPlot(
+                self.ax,
+                [[[0, 10], [1, 0], "new"]],
+                LABEL,
+                LABEL,
+                FlatGridPlot=True,
+                XTicksLabel=2,
+            )
         self.ax.figure.tight_layout()
         self.ax.figure.canvas.draw()
         grid = [c for c in self.ax.collections if c.get_gid() == "flatgrid"]
         self.assertEqual(len(grid), 4)  # x and y, major and minor
-        self.assertLess(max(c.get_zorder() for c in grid), min(l.get_zorder() for l in self.ax.lines))
+        self.assertLess(
+            max(c.get_zorder() for c in grid),
+            min(l.get_zorder() for l in self.ax.lines),
+        )
         self.assertEqual(len(self.ax.lines), 3)  # nothing erased, grid not in get_lines
         self.assertEqual(tuple(self.ax.get_xlim()), (0, 10))
         ticks = [s[0][0] for s in grid[0].get_segments()]
@@ -102,8 +125,10 @@ class PlotTest(unittest.TestCase):
         self.assertEqual(len(self.ax.lines), 1)
         fill = [c for c in self.ax.collections if c.get_gid() != "flatgrid"]
         self.assertEqual(len(fill), 1)
-        self.assertLess(max(c.get_zorder() for c in self.ax.collections if c not in fill),
-                        fill[0].get_zorder())
+        self.assertLess(
+            max(c.get_zorder() for c in self.ax.collections if c not in fill),
+            fill[0].get_zorder(),
+        )
 
     def test_every_nth_y_label(self):
         cplt.LinearPlot(self.ax, [LINE], LABEL, LABEL, YTicksLabel=2)

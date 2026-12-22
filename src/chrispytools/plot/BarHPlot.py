@@ -1,5 +1,7 @@
-from chrispytools.plot.base import BasePlot, parse_style
 import numpy as np
+
+from chrispytools.plot.base import BasePlot, parse_style
+
 
 def BarHPlot(ax, Plot_list, X_label, Y_label, **kwargs):
     """
@@ -41,14 +43,12 @@ def BarHPlot(ax, Plot_list, X_label, Y_label, **kwargs):
         The updated axis object with the horizontal bar chart rendered.
     """
 
-
     def Process_Plot(ax, plot, Y_label, X_label):
-           
-                
+
         # bar positions (Y-axis) and bar lengths (X-axis)
         y_plot = plot[0]
         width_plot = plot[1]
-                
+
         userargs = parse_style(plot[3]) if len(plot) >= 4 else {}
 
         # rescaling required?

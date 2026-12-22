@@ -1,5 +1,7 @@
-from chrispytools.plot.base import BasePlot, parse_style
 import numpy as np
+
+from chrispytools.plot.base import BasePlot, parse_style
+
 
 def BarPlot(ax, Plot_list, X_label, Y_label, **kwargs):
     """
@@ -41,12 +43,11 @@ def BarPlot(ax, Plot_list, X_label, Y_label, **kwargs):
     """
 
     def Process_Plot(ax, plot, Y_label, X_label):
-           
-                
+
         # check dimension of X-Axis if whole trace
         x_plot = plot[0]
         height_plot = plot[1]
-                
+
         userargs = parse_style(plot[3]) if len(plot) >= 4 else {}
 
         # rescaling required?
@@ -57,7 +58,7 @@ def BarPlot(ax, Plot_list, X_label, Y_label, **kwargs):
             height_plot = np.asarray(height_plot) * Y_label[2]
 
         ax.bar(x_plot, height_plot, label=plot[2], **userargs)
-        
+
         return ax, x_plot
 
     # call function and return

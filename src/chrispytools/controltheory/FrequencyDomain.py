@@ -1,10 +1,10 @@
 import matplotlib.pyplot as plt
 import numpy as np
-import sympy
 from scipy.optimize import brentq
 
 from chrispytools.plot import HLinePlot, LinearPlot, SemiLogXPlot, VLinePlot
 from chrispytools.signalprocessing import CMPLX2Format
+
 from .SymbolicEvaluation import Extract_Sympy_1Var
 
 
@@ -16,6 +16,7 @@ def _response(system, freq, variable, evaluation="lambdify"):
 
 def _crossover(system, freq, variable):
     """First frequency in `freq` where the magnitude crosses 1, or None."""
+
     def excess(f):
         return abs(_response(system, f, variable)) - 1
 
@@ -58,17 +59,32 @@ def BodePlot(system, freq, evaluation="lambdify", returncomplex=False, variable=
     return [freq, data["dB"], data["PhaseDeg"]]
 
 
-def BodePlot_FBCTRL(feedforward, feedback, freq, variable="s", evaluation="lambdify",
-                    Add_LoopBW=False, Add_PhaseMargin=True, Add_MaxPhaseMargin=True,
-                    PlotBlackWhite=False, Ylim_dB=[], Ylim_PH=[],
-                    Name_LoopBW=r"$f_\mathrm{loop}$ = ", Scale_LoopBW=1e3, Unit_LoopBW="kHz",
-                    Name_PhaseMargin=r"$\varphi_\Delta$ = ", Max_PhaseMargin=-180,
-                    Name_OL_dB=r"Open Loop $|\mathrm{G}_\mathrm{OL}|$",
-                    Name_CL_dB=r"Closed Loop $|\mathrm{G}_\mathrm{CL}|$",
-                    Name_OL_PH=r"Open Loop $\angle~(\mathrm{G}_\mathrm{OL})$",
-                    Name_CL_PH=r"Closed Loop $\angle~(\mathrm{G}_\mathrm{CL})$",
-                    Xlabel_freq=["", "Hz"], Ylabel_dB=["", "dB"], Ylabel_PH=["", r"$^\circ$"],
-                    figsize=(4.5, 4)):
+def BodePlot_FBCTRL(
+    feedforward,
+    feedback,
+    freq,
+    variable="s",
+    evaluation="lambdify",
+    Add_LoopBW=False,
+    Add_PhaseMargin=True,
+    Add_MaxPhaseMargin=True,
+    PlotBlackWhite=False,
+    Ylim_dB=(),
+    Ylim_PH=(),
+    Name_LoopBW=r"$f_\mathrm{loop}$ = ",
+    Scale_LoopBW=1e3,
+    Unit_LoopBW="kHz",
+    Name_PhaseMargin=r"$\varphi_\Delta$ = ",
+    Max_PhaseMargin=-180,
+    Name_OL_dB=r"Open Loop $|\mathrm{G}_\mathrm{OL}|$",
+    Name_CL_dB=r"Closed Loop $|\mathrm{G}_\mathrm{CL}|$",
+    Name_OL_PH=r"Open Loop $\angle~(\mathrm{G}_\mathrm{OL})$",
+    Name_CL_PH=r"Closed Loop $\angle~(\mathrm{G}_\mathrm{CL})$",
+    Xlabel_freq=("", "Hz"),
+    Ylabel_dB=("", "dB"),
+    Ylabel_PH=("", r"$^\circ$"),
+    figsize=(4.5, 4),
+):
     """
     Bode plot of the open and closed loop of a feedback control system.
 
@@ -135,12 +151,28 @@ def BodePlot_FBCTRL(feedforward, feedback, freq, variable="s", evaluation="lambd
 
     fig = plt.figure(figsize=figsize)
     ax1, ax2 = fig.add_subplot(211), fig.add_subplot(212)
-    SemiLogXPlot(ax1, [[freq, OL["dB"], Name_OL_dB, "linewidth=1.5"],
-                       [freq, CL["dB"], Name_CL_dB, "linewidth=1.5"]],
-                 Xlabel_freq, Ylabel_dB, Ylim=Ylim_dB, BlackWhite=PlotBlackWhite)
-    SemiLogXPlot(ax2, [[freq, OL["PhaseDeg"], Name_OL_PH, "linewidth=1.5"],
-                       [freq, CL["PhaseDeg"], Name_CL_PH, "linewidth=1.5"]],
-                 Xlabel_freq, Ylabel_PH, Ylim=Ylim_PH, BlackWhite=PlotBlackWhite)
+    SemiLogXPlot(
+        ax1,
+        [
+            [freq, OL["dB"], Name_OL_dB, "linewidth=1.5"],
+            [freq, CL["dB"], Name_CL_dB, "linewidth=1.5"],
+        ],
+        Xlabel_freq,
+        Ylabel_dB,
+        Ylim=Ylim_dB,
+        BlackWhite=PlotBlackWhite,
+    )
+    SemiLogXPlot(
+        ax2,
+        [
+            [freq, OL["PhaseDeg"], Name_OL_PH, "linewidth=1.5"],
+            [freq, CL["PhaseDeg"], Name_CL_PH, "linewidth=1.5"],
+        ],
+        Xlabel_freq,
+        Ylabel_PH,
+        Ylim=Ylim_PH,
+        BlackWhite=PlotBlackWhite,
+    )
 
     if loop_bw is not None:
         style = {"color": "gray", "linestyle": (0, (5, 10))} if PlotBlackWhite else {}
@@ -151,14 +183,33 @@ def BodePlot_FBCTRL(feedforward, feedback, freq, variable="s", evaluation="lambd
         if Add_PhaseMargin:
             if Add_MaxPhaseMargin:
                 HLinePlot(ax2, Max_PhaseMargin, str(Max_PhaseMargin) + r"$^\circ$", **style)
-            HLinePlot(ax2, phase, Name_PhaseMargin + str(np.round(phase_margin, 3)) + r"$^\circ$",
-                      **(style or {"color": "k", "linestyle": "--"}))
+            HLinePlot(
+                ax2,
+                phase,
+                Name_PhaseMargin + str(np.round(phase_margin, 3)) + r"$^\circ$",
+                **(style or {"color": "k", "linestyle": "--"}),
+            )
 
-    return {"fig": fig, "axes": (ax1, ax2), "LoopBW": loop_bw, "PhaseMargin": phase_margin}
+    return {
+        "fig": fig,
+        "axes": (ax1, ax2),
+        "LoopBW": loop_bw,
+        "PhaseMargin": phase_margin,
+    }
 
 
-def NyquistPlot(system, freq, ax=None, label="", evaluation="lambdify",
-                PlotBlackWhite=False, unity=False, Legend=True, LegendLoc=0, variable="s"):
+def NyquistPlot(
+    system,
+    freq,
+    ax=None,
+    label="",
+    evaluation="lambdify",
+    PlotBlackWhite=False,
+    unity=False,
+    Legend=True,
+    LegendLoc=0,
+    variable="s",
+):
     """
     Nyquist plot of a transfer function.
 
@@ -194,8 +245,21 @@ def NyquistPlot(system, freq, ax=None, label="", evaluation="lambdify",
     if ax is not None:
         if unity:
             t = np.linspace(0, 2 * np.pi, 100)
-            ax.plot(np.cos(t), np.sin(t), linewidth=1, linestyle="--", color="k", label="Unity")
-        LinearPlot(ax, [[response.real, response.imag, "TransferFct" + str(label)]],
-                   ["Re", ""], ["Img", ""], BlackWhite=PlotBlackWhite,
-                   Legend=Legend, LegendLoc=LegendLoc)
+            ax.plot(
+                np.cos(t),
+                np.sin(t),
+                linewidth=1,
+                linestyle="--",
+                color="k",
+                label="Unity",
+            )
+        LinearPlot(
+            ax,
+            [[response.real, response.imag, "TransferFct" + str(label)]],
+            ["Re", ""],
+            ["Img", ""],
+            BlackWhite=PlotBlackWhite,
+            Legend=Legend,
+            LegendLoc=LegendLoc,
+        )
     return response

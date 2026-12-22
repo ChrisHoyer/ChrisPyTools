@@ -16,8 +16,14 @@ def _symbol(expression, name):
     return matches[0] if matches else sympy.Symbol(name)
 
 
-def Extract_Sympy_1Var(symbolic, eval_range, variable="s", evaluation="lambdify",
-                       modules=("numpy", "sympy"), Heaviside_Value=0):
+def Extract_Sympy_1Var(
+    symbolic,
+    eval_range,
+    variable="s",
+    evaluation="lambdify",
+    modules=("numpy", "sympy"),
+    Heaviside_Value=0,
+):
     """
     Evaluate a sympy expression of one variable over a range of values.
 
@@ -52,8 +58,7 @@ def Extract_Sympy_1Var(symbolic, eval_range, variable="s", evaluation="lambdify"
     unknown = symbolic.free_symbols - {variable}
     if unknown:
         raise ValueError(f"The expression has unknown symbols: {sorted(map(str, unknown))}")
-    symbolic = symbolic.replace(sympy.Heaviside,
-                                lambda arg, *_: sympy.Heaviside(arg, Heaviside_Value))
+    symbolic = symbolic.replace(sympy.Heaviside, lambda arg, *_: sympy.Heaviside(arg, Heaviside_Value))
 
     values = np.asarray(eval_range)
     if values.dtype.kind in "iu":
@@ -66,8 +71,7 @@ def Extract_Sympy_1Var(symbolic, eval_range, variable="s", evaluation="lambdify"
         return out[()]
 
     if evaluation == "subs":
-        return as_array([complex(symbolic.evalf(subs={variable: v.item()}))
-                         for v in values.flat])
+        return as_array([complex(symbolic.evalf(subs={variable: v.item()})) for v in values.flat])
     if evaluation != "lambdify":
         raise ValueError("evaluation must be 'lambdify' or 'subs'")
 
@@ -104,8 +108,7 @@ def Substitute_Datatype(symbolic_expression, datatype="Float", **assumptions):
     """
     numbers = sorted(symbolic_expression.atoms(getattr(sympy, datatype)), key=sympy.default_sort_key)
     assumptions = assumptions or {"real": True}
-    mapping = {sympy.Dummy(f"{datatype[0]}{i}", **assumptions): number
-               for i, number in enumerate(numbers)}
+    mapping = {sympy.Dummy(f"{datatype[0]}{i}", **assumptions): number for i, number in enumerate(numbers)}
     replace = {number: symbol for symbol, number in mapping.items()}
     return [symbolic_expression.xreplace(replace), mapping]
 

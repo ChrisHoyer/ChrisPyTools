@@ -1,8 +1,8 @@
 """Run from the repo root: python -m unittest discover tests"""
+
 import sys
 import unittest
 from pathlib import Path
-
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from chrispytools.utils import EngNot

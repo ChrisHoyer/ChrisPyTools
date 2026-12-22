@@ -1,9 +1,13 @@
 import numpy as np
 import sympy
 from scipy import optimize
-from sympy.integrals.transforms import InverseLaplaceTransform, inverse_laplace_transform
+from sympy.integrals.transforms import (
+    InverseLaplaceTransform,
+    inverse_laplace_transform,
+)
 
 from chrispytools.plot import LinearPlot
+
 from .SymbolicEvaluation import Extract_Sympy_1Var, _symbol
 
 
@@ -40,19 +44,35 @@ def ZeroPole_Plot(symbolic, variable="s", init_guess=1 + 1j, tolerance=1e-14):
     def solve(expression):
         if variable not in expression.free_symbols:
             return float("nan")
-        return optimize.newton(sympy.lambdify(variable, expression), x0=init_guess,
-                               fprime=sympy.lambdify(variable, sympy.diff(expression, variable)),
-                               tol=tolerance, rtol=tolerance, maxiter=100)
+        return optimize.newton(
+            sympy.lambdify(variable, expression),
+            x0=init_guess,
+            fprime=sympy.lambdify(variable, sympy.diff(expression, variable)),
+            tol=tolerance,
+            rtol=tolerance,
+            maxiter=100,
+        )
 
     numerator, denominator = sympy.fraction(sympy.simplify(symbolic))
     return [solve(numerator), solve(denominator)]
 
 
-def StepResponse(system, time, delay=1, variable_laplace="s", variable_time="t",
-                 substitute=True, ax=None, normalize_plot=True, evaluation="subs",
-                 Heaviside_Value=0, Name_StepFct="Step Function, normalized",
-                 Name_System="Step Response, normalized",
-                 Xlabel_time=["", "s"], Ylabel_Amplitude=["", "V"]):
+def StepResponse(
+    system,
+    time,
+    delay=1,
+    variable_laplace="s",
+    variable_time="t",
+    substitute=True,
+    ax=None,
+    normalize_plot=True,
+    evaluation="subs",
+    Heaviside_Value=0,
+    Name_StepFct="Step Function, normalized",
+    Name_System="Step Response, normalized",
+    Xlabel_time=("", "s"),
+    Ylabel_Amplitude=("", "V"),
+):
     """
     Step response of a transfer function.
 
@@ -112,13 +132,26 @@ def StepResponse(system, time, delay=1, variable_laplace="s", variable_time="t",
     if ax is not None:
         curves = []
         for expression in (step, response):
-            values = np.real(Extract_Sympy_1Var(expression, time, variable=t, evaluation=evaluation,
-                                                Heaviside_Value=Heaviside_Value))
+            values = np.real(
+                Extract_Sympy_1Var(
+                    expression,
+                    time,
+                    variable=t,
+                    evaluation=evaluation,
+                    Heaviside_Value=Heaviside_Value,
+                )
+            )
             if normalize_plot and values[-1] != 0:
                 values = values / values[-1]
             curves.append(values)
-        LinearPlot(ax, [[time, curves[0], Name_StepFct, "linewidth=0.5"],
-                        [time, curves[1], Name_System, "linewidth=1"]],
-                   Xlabel_time, Ylabel_Amplitude)
+        LinearPlot(
+            ax,
+            [
+                [time, curves[0], Name_StepFct, "linewidth=0.5"],
+                [time, curves[1], Name_System, "linewidth=1"],
+            ],
+            Xlabel_time,
+            Ylabel_Amplitude,
+        )
 
     return [step, response]

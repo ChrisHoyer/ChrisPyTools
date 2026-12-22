@@ -3,12 +3,14 @@ Run the examples and save their figures to docs/source/img/<module>/.
 
 Run from the repo root: python docs/make_images.py
 """
+
 import os
 import runpy
 import sys
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -24,9 +26,13 @@ IMAGES = {
     "signalprocessing/sigproc_digitalize": ("signalprocessing", "DigiRaw DigiResult"),
     "signalprocessing/sigproc_analysis": ("signalprocessing", "FittingFiltering"),
     "signalprocessing/sigproc_data": ("signalprocessing", "DataReduction DigitalClock"),
-    "signalprocessing/sigproc_spectrum": ("signalprocessing", "Waterfall SpectrumMinimizer ComplexFormat"),
+    "signalprocessing/sigproc_spectrum": (
+        "signalprocessing",
+        "Waterfall SpectrumMinimizer ComplexFormat",
+    ),
     "controltheory/controltheory_basic": ("controltheory", "BodePlot StepResponse"),
     "controltheory/controltheory_analysis": ("controltheory", "NyquistPlot ClosedLoop"),
+    "mutualsync/mutualsync_basic": ("mutualsync", "DelaySweep Nyquist Transient"),
 }
 
 

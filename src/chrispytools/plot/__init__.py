@@ -27,17 +27,25 @@ All functions accept a list of plot definitions and standardized axis label form
 from .BarHPlot import BarHPlot
 from .BarPlot import BarPlot
 from .BoxPlot import BoxPlot
+from .FillPlot import FillPlot, RectanglePlot
 from .HistogramPlot import HistogramPlot
 from .LinearPlot import LinearPlot
+from .LinePlot import HLinePlot, VLinePlot
 from .PseudoColorPlot import PseudoColorPlot
 from .SemiLogXPlot import SemiLogXPlot
 from .SemiLogYPlot import SemiLogYPlot
 
-from .LinePlot import VLinePlot, HLinePlot
-from .FillPlot import FillPlot, RectanglePlot
-
 __all__ = [
-    'BarHPlot', 'BarPlot', 'BoxPlot', 'HistogramPlot',
-    'LinearPlot', 'PseudoColorPlot', 'SemiLogXPlot', 'SemiLogYPlot',
-    'VLinePlot', 'HLinePlot', 'FillPlot', 'RectanglePlot'
+    "BarHPlot",
+    "BarPlot",
+    "BoxPlot",
+    "FillPlot",
+    "HLinePlot",
+    "HistogramPlot",
+    "LinearPlot",
+    "PseudoColorPlot",
+    "RectanglePlot",
+    "SemiLogXPlot",
+    "SemiLogYPlot",
+    "VLinePlot",
 ]

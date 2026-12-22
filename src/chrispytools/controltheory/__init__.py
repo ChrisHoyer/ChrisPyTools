@@ -17,11 +17,21 @@ The module needs sympy and is imported separately:
 
 """
 
-from .SymbolicEvaluation import Extract_Sympy_1Var, Substitute_Datatype, ReSubstitute_Datatype
 from .FrequencyDomain import BodePlot, BodePlot_FBCTRL, NyquistPlot
-from .SystemResponse import ZeroPole_Plot, StepResponse
+from .SymbolicEvaluation import (
+    Extract_Sympy_1Var,
+    ReSubstitute_Datatype,
+    Substitute_Datatype,
+)
+from .SystemResponse import StepResponse, ZeroPole_Plot
 
 __all__ = [
-    'Extract_Sympy_1Var', 'BodePlot_FBCTRL', 'BodePlot', 'NyquistPlot',
-    'ZeroPole_Plot', 'StepResponse', 'Substitute_Datatype', 'ReSubstitute_Datatype'
+    "BodePlot",
+    "BodePlot_FBCTRL",
+    "Extract_Sympy_1Var",
+    "NyquistPlot",
+    "ReSubstitute_Datatype",
+    "StepResponse",
+    "Substitute_Datatype",
+    "ZeroPole_Plot",
 ]

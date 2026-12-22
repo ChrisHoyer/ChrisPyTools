@@ -5,7 +5,7 @@
 
 # ChrisPyTools
 
-ChrisPyTools is a set of tools and functions to quickly plot and analyze measurement and simulation data: consistent matplotlib plots, signal processing and fitting, control theory with sympy transfer functions and a few small helpers.
+ChrisPyTools is a set of tools and functions to quickly plot and analyze measurement and simulation data: consistent matplotlib plots, signal processing and fitting, control theory with sympy transfer functions, mutually synchronized PLL networks and a few small helpers.
 
 I started the project in 2019 as my personal “Python toolbox,” and it has been continuously refined and extended since then. I would love to share these functions with you to make your life easier!
 
@@ -138,6 +138,34 @@ Analysis of transfer functions in the Laplace domain, written as sympy expressio
 
 The code is in [`examples/controltheory`](examples/controltheory).
 
+### `chrispytools.mutualsync`
+
+Networks of PLLs that synchronize each other over delayed coupling paths: stability analysis in the Laplace domain and simulation in the time domain. Imported separately: `import chrispytools.mutualsync`.
+
+These functions were used for the PhD thesis: C. Hoyer, [*Analysis of the Synchronization of Mutually Delay-Coupled Phase-Locked-Loops in Flat Hierarchy*](https://nbn-resolving.org/urn:nbn:de:bsz:14-qucosa2-910567), dissertation, TU Dresden, 2024.
+
+| Function | Description |
+|---|---|
+| `Net_2Mutually` | Network frequency and stability of two coupled PLLs for one delay |
+| `Calc_linear` | Sweep of the delay with a linear VCO |
+| `Calc_nonlinear` | The same with a nonlinear VCO tuning curve |
+| `Calc_2Cplg_linear` | `Calc_linear` for in-phase and anti-phase (`m_0`, `m_pi`) |
+| `Calc_2Cplg_nonlinear` | `Calc_nonlinear` for in-phase and anti-phase |
+| `Run_Timeseries` | Transient simulation of any coupling network |
+| `Perform_Timeseries_Simulation` | One time step of the simulation |
+
+<table>
+  <tr>
+    <td><img src="docs/source/img/mutualsync/DelaySweep.png" width="400" alt="DelaySweep"></td>
+    <td><img src="docs/source/img/mutualsync/Nyquist.png" width="400" alt="Nyquist"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/source/img/mutualsync/Transient.png" width="400" alt="Transient"></td>
+  </tr>
+</table>
+
+The code is in [`examples/mutualsync`](examples/mutualsync).
+
 ### `chrispytools.utils`
 
 Small helpers for scripts and the terminal.
@@ -151,8 +179,8 @@ Small helpers for scripts and the terminal.
 ```python
 from chrispytools.utils import EngNot, RevEngNot
 
-EngNot(4.7e6)       # '4.7M'
-RevEngNot("2.2p")   # 2.2e-12
+EngNot(4.7e6)  # '4.7M'
+RevEngNot("2.2p")  # 2.2e-12
 ```
 
 The code is in [`examples/utils`](examples/utils).
