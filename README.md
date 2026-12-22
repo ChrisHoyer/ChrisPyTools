@@ -161,6 +161,14 @@ These functions were used for the PhD thesis: C. Hoyer, [*Analysis of the Synchr
   </tr>
   <tr>
     <td><img src="docs/source/img/mutualsync/Transient.png" width="400" alt="Transient"></td>
+    <td><img src="docs/source/img/mutualsync/InitialPhaseTime.png" width="400" alt="InitialPhaseTime"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/source/img/mutualsync/InitialPhaseFreq.png" width="400" alt="InitialPhaseFreq"></td>
+    <td><img src="docs/source/img/mutualsync/Chain4Frequency.png" width="400" alt="Chain4Frequency"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/source/img/mutualsync/Chain4Phase.png" width="400" alt="Chain4Phase"></td>
   </tr>
 </table>
 

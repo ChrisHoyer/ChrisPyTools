@@ -1,7 +1,7 @@
-Utils Module
-**************
+Utilities
+*********
 
-Functions
-==========
+Function Description
+=====================
 
 .. automodule:: chrispytools.utils
