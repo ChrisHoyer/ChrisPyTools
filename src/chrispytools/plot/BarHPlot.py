@@ -1,4 +1,5 @@
-from chrispytools.plot.base import BasePlot
+from chrispytools.plot.base import BasePlot, parse_style
+import numpy as np
 
 def BarHPlot(ax, Plot_list, X_label, Y_label, **kwargs):
     """
@@ -44,46 +45,22 @@ def BarHPlot(ax, Plot_list, X_label, Y_label, **kwargs):
     def Process_Plot(ax, plot, Y_label, X_label):
            
                 
-        # check dimension of X-Axis if whole trace
-        x_plot = plot[0]
-        height_plot = plot[1]
+        # bar positions (Y-axis) and bar lengths (X-axis)
+        y_plot = plot[0]
+        width_plot = plot[1]
                 
-        # emtpy argument list
-        userargs = {}
-                
-        # insert plotting arguments
-        if len(plot) >= 4:
-            args = plot[3].strip().replace(" ", "")
-            userargs = dict(e.split('=') for e in args.split(','))
-            
-        # Check if userargs have only numberic values
-        for userarg in userargs:
-            
-            # check if is int            
-            if userargs[userarg].isdigit():
-                userargs[userarg] = int(userargs[userarg])
-                continue
-                
-            # check if is float
-            if userargs[userarg].replace('.','',1).isdigit():
-                userargs[userarg] = float(userargs[userarg])
-                continue
-            
-            # check if us bool
-            if userargs[userarg] == "True":
-                userargs[userarg] = True
-                continue            
-            if userargs[userarg] == "False":
-                userargs[userarg] = False
-                continue     
-                 
-        # rescaling of the x-axis required?
+        userargs = parse_style(plot[3]) if len(plot) >= 4 else {}
+
+        # rescaling required?
         if len(Y_label) == 3:
-            height_plot = height_plot * Y_label[2]
-            
-        ax.bar(x_plot, height_plot, label=plot[2], **userargs)
-        
-        return ax, x_plot
+            y_plot = np.asarray(y_plot) * Y_label[2]
+            userargs.setdefault("height", 0.8 * Y_label[2])
+        if len(X_label) == 3:
+            width_plot = np.asarray(width_plot) * X_label[2]
+
+        ax.barh(y_plot, width_plot, label=plot[2], **userargs)
+
+        return ax, width_plot
 
     # call function and return
     return BasePlot(Process_Plot, ax, Plot_list, X_label, Y_label, **kwargs)

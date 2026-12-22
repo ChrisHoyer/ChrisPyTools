@@ -6,6 +6,8 @@ def _moving_average( Xdata, Ydata, N=3):
     """
     if N < 1:
         raise ValueError("Window size N must be >= 1")
+    if N > len(Ydata):
+        raise ValueError("Window size N must not exceed the data length")
 
     kernel = np.ones(N) / N
     y_avg = np.convolve(Ydata, kernel, mode="valid")

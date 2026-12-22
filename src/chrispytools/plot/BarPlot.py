@@ -1,4 +1,5 @@
-from chrispytools.plot.base import BasePlot
+from chrispytools.plot.base import BasePlot, parse_style
+import numpy as np
 
 def BarPlot(ax, Plot_list, X_label, Y_label, **kwargs):
     """
@@ -46,39 +47,15 @@ def BarPlot(ax, Plot_list, X_label, Y_label, **kwargs):
         x_plot = plot[0]
         height_plot = plot[1]
                 
-        # emtpy argument list
-        userargs = {}
-                
-        # insert plotting arguments
-        if len(plot) >= 4:
-            args = plot[3].strip().replace(" ", "")
-            userargs = dict(e.split('=') for e in args.split(','))
-            
-        # Check if userargs have only numberic values
-        for userarg in userargs:
-            
-            # check if is int            
-            if userargs[userarg].isdigit():
-                userargs[userarg] = int(userargs[userarg])
-                continue
-                
-            # check if is float
-            if userargs[userarg].replace('.','',1).isdigit():
-                userargs[userarg] = float(userargs[userarg])
-                continue
-            
-            # check if us bool
-            if userargs[userarg] == "True":
-                userargs[userarg] = True
-                continue            
-            if userargs[userarg] == "False":
-                userargs[userarg] = False
-                continue     
-                 
-        # rescaling of the x-axis required?
+        userargs = parse_style(plot[3]) if len(plot) >= 4 else {}
+
+        # rescaling required?
+        if len(X_label) == 3:
+            x_plot = np.asarray(x_plot) * X_label[2]
+            userargs.setdefault("width", 0.8 * X_label[2])
         if len(Y_label) == 3:
-            height_plot = height_plot * Y_label[2]
-            
+            height_plot = np.asarray(height_plot) * Y_label[2]
+
         ax.bar(x_plot, height_plot, label=plot[2], **userargs)
         
         return ax, x_plot

@@ -17,10 +17,7 @@ def get_version():
 
 # get description from readme.md
 def get_description():  
-    long_description = ""
-    with open("README.md", "r") as f:
-        long_description = f.read()
-    return long_description    
+    return (ROOT / "README.md").read_text(encoding="utf-8")
 
 setup(name='chrispytools',
       version=get_version(),
@@ -31,6 +28,7 @@ setup(name='chrispytools',
       packages=find_packages(where="src"),
       package_dir={"": "src"},
       python_requires=">=3.7",
+      install_requires=["numpy", "matplotlib"],
       long_description=get_description(),
       long_description_content_type="text/markdown",    
       )

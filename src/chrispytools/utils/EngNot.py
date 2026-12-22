@@ -33,6 +33,9 @@ def EngNot( x , sig_figs=3, si=True, exp=True):
     
     
     x = float(x)
+    if np.isinf(x):
+        return str(x)
+
     sign = ''
     if x < 0:
         x = -x
@@ -46,6 +49,9 @@ def EngNot( x , sig_figs=3, si=True, exp=True):
         exp3 = exp - ( exp % 3)
         x3 = x / ( 10 ** exp3)
         x3 = round( x3, -int( np.floor(np.log10( x3 )) - (sig_figs-1)) )
+        if x3 >= 1000: # rounding reached the next prefix
+            x3 /= 1000
+            exp3 += 3
         if x3 == int(x3): # prevent from displaying .0
             x3 = int(x3)
 

@@ -21,3 +21,5 @@ dist/
 
 # IDE related
 *.code-workspace
+/orig
+/.claude/

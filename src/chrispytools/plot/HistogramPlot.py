@@ -1,4 +1,4 @@
-from chrispytools.plot.base import BasePlot
+from chrispytools.plot.base import BasePlot, parse_style
 import numpy as np
 
 def HistogramPlot(ax, Plot_list, X_label, Y_label, FreedmanDiacoins=True, **kwargs):
@@ -51,47 +51,16 @@ def HistogramPlot(ax, Plot_list, X_label, Y_label, FreedmanDiacoins=True, **kwar
         # check dimension of X-Axis if whole trace
         x_plot = plot[0]
         
-        # only one marker?
-        if np.size(x_plot) > 1:
-            y_plot = plot[1][0 : np.size(x_plot)]
-        else:
-            y_plot = plot[1]
-        
-        # emtpy argument list
-        userargs = {}
-                
-        # insert plotting arguments
-        if len(plot) >= 4:
-            args = plot[3].strip().replace(" ", "")
-            userargs = dict(e.split('=') for e in args.split(','))
-            
-        # Check if userargs have only numberic values
-        for userarg in userargs:
-            
-            # check if is int            
-            if userargs[userarg].isdigit():
-                userargs[userarg] = int(userargs[userarg])
-                continue
-                
-            # check if is float
-            if userargs[userarg].replace('.','',1).isdigit():
-                userargs[userarg] = float(userargs[userarg])
-                continue
+        userargs = parse_style(plot[3]) if len(plot) >= 4 else {}
 
-        # calulate bins using Freedman–Diaconis_rule
-        if FreedmanDiacoins:
-            q25, q75 = np.percentile(y_plot, [0.25, 0.75])
-            bin_width = 2 * (q75 - q25) * len(y_plot) ** (-1/3)
-            userargs["bins"] = round((max(y_plot) - min(y_plot)) / bin_width)
-                
-        # rescaling of the y-axis required?
-        if len(Y_label) == 3:
-            y_plot = [y_data*Y_label[2] for y_data in y_plot]
- 
         # rescaling of the x-axis required?
         if len(X_label) == 3:
-            x_plot = [x_data*X_label[2] for x_data in x_plot]
-            
+            x_plot = np.asarray(x_plot) * X_label[2]
+
+        # Freedman-Diaconis bin width, unless the style string sets bins
+        if FreedmanDiacoins:
+            userargs.setdefault("bins", "fd")
+
         ax.hist(x_plot, label=plot[2], **userargs)
         
         return ax, x_plot

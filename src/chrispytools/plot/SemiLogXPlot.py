@@ -1,4 +1,4 @@
-from chrispytools.plot.base import BasePlot
+from chrispytools.plot.base import BasePlot, parse_style
 import numpy as np
 
 def SemiLogXPlot(ax, Plot_list, X_label, Y_label, **kwargs):
@@ -52,27 +52,8 @@ def SemiLogXPlot(ax, Plot_list, X_label, Y_label, **kwargs):
         else:
             y_plot = plot[1]
         
-        # emtpy argument list
-        userargs = {}
-                
-        # insert plotting arguments
-        if len(plot) >= 4:
-            args = plot[3].strip().replace(" ", "")
-            userargs = dict(e.split('=') for e in args.split(','))
-            
-        # Check if userargs have only numberic values
-        for userarg in userargs:
-            
-            # check if is int            
-            if userargs[userarg].isdigit():
-                userargs[userarg] = int(userargs[userarg])
-                continue
-                
-            # check if is float
-            if userargs[userarg].replace('.','',1).isdigit():
-                userargs[userarg] = float(userargs[userarg])
-                continue
-                
+        userargs = parse_style(plot[3]) if len(plot) >= 4 else {}
+
         # rescaling of the y-axis required?
         if len(Y_label) == 3:
             y_plot = [y_data*Y_label[2] for y_data in y_plot]

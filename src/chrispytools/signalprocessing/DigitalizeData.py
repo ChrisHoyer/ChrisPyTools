@@ -1,5 +1,4 @@
 import numpy as np
-import matplotlib.pyplot as plt
 
 
 def Digitalize_Data( data, clock, chipselect=[], edge_trigger="rising", 
@@ -102,7 +101,9 @@ def Digitalize_Data( data, clock, chipselect=[], edge_trigger="rising",
     data_dig, err_data = digitize(data)
     clk_dig, err_clk = digitize(clock)
 
-    CS = len(chipselect) == len(data)
+    if len(chipselect) not in (0, len(data)):
+        raise ValueError("chipselect must have the same length as data")
+    CS = len(chipselect) > 0
     if CS:
         cs_dig, err_cs = digitize(chipselect)
     else:
@@ -140,12 +141,14 @@ def Digitalize_Data( data, clock, chipselect=[], edge_trigger="rising",
         return binary_data
 
     # Chip-select windowed sampling
-    cs_rising = np.where(edge_mask(cs_dig))[0]
-    cs_falling = np.where( (cs_dig[:-1] > trigger_val) & (cs_dig[1:] < trigger_val) )[0]
+    # chip select is active high, independent of the clock's edge_trigger
+    cs_on = cs_dig > trigger_val
+    cs_rising = np.where(~cs_on[:-1] & cs_on[1:])[0]
+    cs_falling = np.where(cs_on[:-1] & ~cs_on[1:])[0]
 
-    n = min(len(cs_rising), len(cs_falling))
-    cs_rising = cs_rising[:n]
-    cs_falling = cs_falling[:n]
+    # a window already open at the start of the recording is incomplete: skip it
+    if len(cs_rising):
+        cs_falling = cs_falling[cs_falling > cs_rising[0]]
 
     binary_data = []
     debug_return = []

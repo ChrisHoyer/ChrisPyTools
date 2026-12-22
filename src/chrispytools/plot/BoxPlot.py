@@ -1,7 +1,7 @@
-from chrispytools.plot.base import BasePlot
+from chrispytools.plot.base import BasePlot, parse_style
 import numpy as np
 
-def BoxPlot(ax, Plot_list, X_label, Y_label, **kwargs):
+def BoxPlot(ax, Plot_list, X_label, Y_label, Legend=True, **kwargs):
     """
     Prepares a box plot using a standardized plot wrapper.
 
@@ -35,6 +35,9 @@ def BoxPlot(ax, Plot_list, X_label, Y_label, **kwargs):
         A list of 2 or 3 elements for labeling the Y-axis:
         ``[Label (str), Unit (str), Scale (float, optional)]``
 
+    Legend : bool, default=True
+        Show the legend.
+
     **kwargs : dict
         Additional keyword arguments passed to :func:`chrispytools.plot.base.BasePlot`.
 
@@ -50,28 +53,8 @@ def BoxPlot(ax, Plot_list, X_label, Y_label, **kwargs):
         x_plot = plot[0]
         y_plot = plot[1]
             
-        # emtpy argument list
-        userargs = {}
-                
-        # insert plotting arguments
-        if len(plot) >= 4:
-            args = plot[3].strip().replace(" ", "")
-            userargs = dict(e.split('=') for e in args.split(','))
-            
-        # Check if userargs have only numberic values
-        for userarg in userargs:
+        userargs = parse_style(plot[3]) if len(plot) >= 4 else {}
 
-            # check if is int            
-            if userargs[userarg].isdigit():
-                userargs[userarg] = int(userargs[userarg])
-                continue
-                
-            # check if is float
-            if userargs[userarg].replace('.','',1).isdigit():
-                userargs[userarg] = float(userargs[userarg])
-                continue
-            
-                
         # rescaling of the y-axis required?
         if len(Y_label) == 3:
             y_plot = [np.asarray(y_data)*Y_label[2] for y_data in y_plot]
@@ -101,15 +84,17 @@ def BoxPlot(ax, Plot_list, X_label, Y_label, **kwargs):
         if not("widths" in userargs):
             
             # calculate box width with 25% of min distance between X Points
-            userargs["widths"] = np.mean( np.abs(x_plot-np.roll(x_plot,1)) ) * 0.25
+            if np.size(x_plot) > 1:
+                userargs["widths"] = np.mean( np.abs(x_plot-np.roll(x_plot,1)) ) * 0.25
+            else:
+                userargs["widths"] = 0.25 * (X_label[2] if len(X_label) == 3 else 1)
                         
         returnval = ax.boxplot(y_plot, positions=x_plot, **userargs)
         
-        # Add Legend to Axis
-        handles, labels = ax.get_legend_handles_labels()
-        handles.append(returnval["boxes"][0])
-        labels.append(plot[2])
-        ax.legend(handles, labels)
+        # Add Legend to Axis: labelled artists of earlier groups stay in it
+        returnval["boxes"][0].set_label(plot[2])
+        if Legend:
+            ax.legend()
         
         return ax, x_plot, returnval
 

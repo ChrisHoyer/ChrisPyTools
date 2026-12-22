@@ -1,9 +1,62 @@
+import ast
+import re
 import matplotlib.ticker as tck
 from cycler import cycler
 import numpy as np
 
 # Black and White Style
 monochrome = (cycler('color', ['k']) * cycler('linestyle', ['-', '--', ':']) * cycler('marker', ['^', '.','v', '<', '>']))
+
+def parse_style(text):
+    """
+    Turn a style string such as ``"color=red,lw=1,dashes=(2,2)"`` into a dict.
+    Python literals are converted, everything else stays a string.
+    """
+    userargs = {}
+    # split only at commas that start a new "key=", so tuples stay intact
+    for part in re.split(r",(?=\s*\w+\s*=)", text.strip().rstrip(",")):
+        if not part:
+            continue
+        key, value = (item.strip() for item in part.split("=", 1))
+        try:
+            parsed = ast.literal_eval(value)
+        except (ValueError, SyntaxError):
+            parsed = value
+        # matplotlib wants gray levels as strings, e.g. color="0.5"
+        gray = key.endswith("color") and isinstance(parsed, (int, float))
+        userargs[key] = value if parsed is None or gray else parsed
+    return userargs
+
+def draw_flat_grid(ax, major_gridcolor, minor_gridcolor, major_gridlw, minor_gridlw,
+                   major_gridzorder, minor_gridzorder):
+    """
+    Draw the grid by hand as real lines at zorder 0, so that the data stays on
+    top of it in every export. Replaces the normal grid of the axis.
+    """
+    # redraw instead of stacking, if the axis already has a hand drawn grid
+    for old in [c for c in ax.collections if c.get_gid() == "flatgrid"]:
+        old.remove()
+
+    xlim, ylim = ax.get_xlim(), ax.get_ylim()
+    styles = [(False, major_gridcolor, "-", major_gridlw, major_gridzorder),
+              (True, minor_gridcolor, ":", minor_gridlw, minor_gridzorder)]
+
+    for minor, color, linestyle, linewidth, zorder in styles:
+        if linewidth <= 0:
+            continue
+        for axis, limits, lines, transform in (
+                (ax.xaxis, xlim, ax.vlines, ax.get_xaxis_transform()),
+                (ax.yaxis, ylim, ax.hlines, ax.get_yaxis_transform())):
+            ticks = axis.get_ticklocs(minor=minor)
+            # keep the ticks where the lines are, even if the figure is resized
+            (axis.set_minor_locator if minor else axis.set_major_locator)(tck.FixedLocator(ticks))
+            inside = ticks[(ticks >= min(limits)) & (ticks <= max(limits))]
+            lines(inside, 0, 1, transform=transform, colors=color, linestyles=linestyle,
+                  linewidth=linewidth, zorder=zorder, gid="flatgrid")
+
+    ax.set_xlim(xlim)
+    ax.set_ylim(ylim)
+    ax.grid(visible=False, which="both")
 
 #############################################################################
 ###         Generate Generic Plot
@@ -14,8 +67,7 @@ def BasePlot(func, ax, Plot_list, X_label, Y_label, Legend=True, LegendLoc=0,
              YTicksLabel=None, legendcol=1, fontsize_label=8, yaxis_pad=0, xaxis_pad=0, 
              BlackWhite=False, grid=True, minor_gridcolor="#e8e8e8", major_gridcolor="#d0d0d0",
              LegendFrame=True, funcReturn=False, major_gridlw=1.2, minor_gridlw=1.0,
-             minor_gridzorder=0, major_gridzorder=0, FlatGridPlot=False,
-             **kwargs):
+             minor_gridzorder=0, major_gridzorder=0, FlatGridPlot=False):
     """
     Prepares a plot using a specified plotting function and applies common layout settings.
     
@@ -51,14 +103,14 @@ def BasePlot(func, ax, Plot_list, X_label, Y_label, Legend=True, LegendLoc=0,
         minor_gridlw (float, optional): Line width of minor grid. Defaults to 1.0.
         major_gridzorder (int, optional): Z-order of major grid. Defaults to 0.
         minor_gridzorder (int, optional): Z-order of minor grid. Defaults to 0.
-        FlatGridPlot (bool, optional): Force static grid layout. Defaults to False.
+        FlatGridPlot (bool, optional): Draw the grid by hand as lines behind the data,
+            e.g. for PDF/A export. Defaults to False.
     
         TwinX (Axes, optional): Add a second X-axis. Defaults to None.
         TwinY (Axes, optional): Add a second Y-axis. Defaults to None.
         TwinReuseTicks (str, optional): Reuse tick locations ('NONE', 'AX1', 'BOTH'). Defaults to "BOTH".
     
         funcReturn (bool, optional): Return values from plot function. Defaults to False.
-        **kwargs: Additional keyword arguments passed to `func`.
     
     Returns:
         matplotlib.axes.Axes or list: Axis object if `funcReturn` is False,
@@ -83,11 +135,11 @@ def BasePlot(func, ax, Plot_list, X_label, Y_label, Legend=True, LegendLoc=0,
         
         # Call Specific Plotting Function
         if funcReturn:
-            ax, x_plot, returnval = func(ax, plot, Y_label, X_label)
+            ax, _, returnval = func(ax, plot, Y_label, X_label)
             returnvals.append(returnval)
             
         else:
-            ax, x_plot = func(ax, plot, Y_label, X_label)
+            ax, _ = func(ax, plot, Y_label, X_label)
         
     # label
     ax.set_ylabel(Y_label[0], labelpad=yaxis_pad)
@@ -98,31 +150,12 @@ def BasePlot(func, ax, Plot_list, X_label, Y_label, Legend=True, LegendLoc=0,
         ax.yaxis.set_major_formatter(tck.EngFormatter(unit=Y_label[1]))
         ax.xaxis.set_major_formatter(tck.EngFormatter(unit=X_label[1]))
     
-    # xlimit
+    # x limits: tight around everything drawn, including bars and short traces
     if XAutolim:
-        
-        # search min and max x values
-        x_limit_min = np.min(x_plot)
-        x_limit_max = np.max(x_plot)
-                       
-        # iterate all traces
-        for trace in ax.get_lines():
-            
-            # Length should be more than 2 points
-            if len(trace.get_xdata()) > 2:
-            
-                # find new min value
-                if np.min(trace.get_xdata()) < x_limit_min:
-                    x_limit_min = np.min(trace.get_xdata())
-     
-                # find new min value
-                if np.max(trace.get_xdata()) > x_limit_max:
-                    x_limit_max = np.max(trace.get_xdata())   
-        
-        # set x limit
-        ax.set_xlim([x_limit_min,x_limit_max])
+        ax.autoscale(enable=True, axis="x", tight=True)
+        ax.set_xlim(ax.get_xlim()) # freeze, so later marker lines do not widen it
 
-    # xlimit    
+    # xlimit
     if Xlim:
         ax.set_xlim([Xlim[0],Xlim[1]])
         
@@ -153,7 +186,7 @@ def BasePlot(func, ax, Plot_list, X_label, Y_label, Legend=True, LegendLoc=0,
         
         # change visibility of each Nth tick
         for (index,label) in enumerate(ax.yaxis.get_ticklabels()):
-            if index % XTicksLabel != 0:
+            if index % YTicksLabel != 0:
                 label.set_visible(False)                
                 
     # ===================================    
@@ -203,64 +236,12 @@ def BasePlot(func, ax, Plot_list, X_label, Y_label, Legend=True, LegendLoc=0,
             ax.grid(which='major', color=major_gridcolor, linestyle='-',
                     linewidth=major_gridlw, zorder = major_gridzorder) 
 
-    # ===================================   
+    # ===================================
     if FlatGridPlot:
-        
-        print("!! BETA FUNCTION 'FlatGridPlot' ENABLED! RECURSIVE CALLING OF MAIN FUNCTION !!")
-        
-        # Obtain X and Y major tick values
-        xticks_major = ax.get_xticks()
-        yticks_major = ax.get_yticks()
-
-        # Obtain X and Y minor tick values
-        xticks_minor = ax.get_xticks(minor = True)
-        yticks_minor = ax.get_yticks(minor = True)
-
-        # Obtain limits of the plot
-        xlim = ax.get_xlim()
-        ylim = ax.get_ylim()
-        
-        # clear axis to prevent double plotting
-        ax.cla()
-
-        # Plot major grid lines
-        for xtick in xticks_major:
-            ax.plot([xtick, xtick], ylim, color=major_gridcolor, linestyle='-',
-                    linewidth=major_gridlw, zorder = major_gridzorder)
-
-        for ytick in yticks_major:
-            ax.plot(xlim, [ytick, ytick], color=major_gridcolor, linestyle='-',
-                    linewidth=major_gridlw, zorder = major_gridzorder)
-            
-        # Plot minor grid lines
         if minor_gridlw > 0.0:
-            for xtick in xticks_minor:
-                ax.plot([xtick, xtick], ylim, color=minor_gridcolor, linestyle=':',
-                        linewidth=minor_gridlw, zorder = minor_gridzorder)
-            
-            for ytick in yticks_minor:
-                ax.plot(xlim, [ytick, ytick], color=minor_gridcolor, linestyle=':',
-                        linewidth=minor_gridlw, zorder = minor_gridzorder)
-                
-        # recall function for plotting the content without grid generation
-        BasePlot(func, ax, Plot_list, X_label, Y_label, Legend=Legend, LegendLoc=LegendLoc,
-                TwinX=TwinX, TwinY=TwinY, TwinReuseTicks=TwinReuseTicks,  Ylim=Ylim, Xlim=Xlim,
-                XAutolim=XAutolim, fontsize=fontsize, TicksEng=TicksEng, XTicksLabel=XTicksLabel,
-                YTicksLabel=YTicksLabel,legendcol=legendcol,fontsize_label=fontsize_label,
-                yaxis_pad=yaxis_pad, xaxis_pad=xaxis_pad, BlackWhite=BlackWhite, 
-                minor_gridcolor=minor_gridcolor, major_gridcolor=major_gridcolor,
-                LegendFrame=LegendFrame, funcReturn=funcReturn, major_gridlw=major_gridlw, minor_gridlw=minor_gridlw,
-                major_gridzorder=major_gridzorder, minor_gridzorder=minor_gridzorder, 
-                FlatGridPlot=False, grid = False, **kwargs)
-
-
-                
-        # reset limits
-        ax.set_xlim(xlim) 
-        ax.set_ylim(ylim)
-        
-        # hide normal grid
-        ax.grid(visible=False, which="both")                      
+            ax.minorticks_on()
+        draw_flat_grid(ax, major_gridcolor, minor_gridcolor, major_gridlw, minor_gridlw,
+                       major_gridzorder, minor_gridzorder)
 
     #return
     if funcReturn:

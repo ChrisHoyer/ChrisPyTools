@@ -1,4 +1,4 @@
-from chrispytools.plot.base import BasePlot
+from chrispytools.plot.base import BasePlot, parse_style
 import numpy as np
 
 def PseudoColorPlot(ax, Plot_list, X_label, Y_label, **kwargs):
@@ -15,10 +15,11 @@ def PseudoColorPlot(ax, Plot_list, X_label, Y_label, **kwargs):
 
     Plot_list : list
         A list of plot entries, where each entry has the format:
-        [XData, YData, Label, style_string (optional)]
+        [XData, YData, ZData, Label, style_string (optional)]
 
         - XData (array-like): Data for the X-axis.
         - YData (array-like): Data for the Y-axis.
+        - ZData (array-like): Color values.
         - Label (str): Legend label for the plotted trace.
         - style_string (str, optional): A comma-separated string of matplotlib style arguments,
           e.g., ``"linestyle=--, color=red"``.
@@ -48,27 +49,8 @@ def PseudoColorPlot(ax, Plot_list, X_label, Y_label, **kwargs):
         y_plot = plot[1]
         z_plot = plot[2]
         
-        # emtpy argument list
-        userargs = {}
-                
-        # insert plotting arguments
-        if len(plot) >= 4:
-            args = plot[4].strip().replace(" ", "")
-            userargs = dict(e.split('=') for e in args.split(','))
-            
-        # Check if userargs have only numberic values
-        for userarg in userargs:
+        userargs = parse_style(plot[4]) if len(plot) >= 5 else {}
 
-            # check if is int            
-            if userargs[userarg].isdigit():
-                userargs[userarg] = int(userargs[userarg])
-                continue
-                
-            # check if is float
-            if userargs[userarg].replace('.','',1).isdigit():
-                userargs[userarg] = float(userargs[userarg])
-                continue
-                
         # rescaling of the y-axis required?
         if len(Y_label) == 3:
             y_plot = [y_data*Y_label[2] for y_data in y_plot]

@@ -1,9 +1,6 @@
 name: Publish package on GitHub
 
 on:
-  release:
-    types:
-      - created
   workflow_dispatch:
 
 jobs:
@@ -66,3 +63,7 @@ jobs:
       run: |
         gh release create ${{ env.VERSION }} dist/* --title "Release ${{ env.VERSION }}" --notes "Release version created from __init__.py"
 
+  pypi:
+    needs: build
+    uses: ./.github/workflows/publish-pypi.yml
+    secrets: inherit
