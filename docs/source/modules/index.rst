@@ -8,14 +8,18 @@ This toolbox contains several modules for different purposes.
     :maxdepth: 4
     
     plot/plt_fct
-    plot/plt_example
 
 .. toctree::
     :caption: Signal Processing
     :maxdepth: 4
     
     sigproc/sigproc_fct
-    sigproc/sigproc_example
+
+.. toctree::
+    :caption: Control Theory
+    :maxdepth: 4
+    
+    controltheory/controltheory_fct
 
 .. toctree::
     :caption: Utilities

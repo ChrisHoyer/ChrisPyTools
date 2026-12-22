@@ -21,14 +21,14 @@ def get_description():
 
 setup(name='chrispytools',
       version=get_version(),
-      description='ChrisPyTools is a set of tools and functions that can be used to quickly plot and analyze data.',
+      description='Tools for plotting, signal processing and control theory to quickly analyze measurement and simulation data.',
       url='https://github.com/ChrisHoyer/ChrisPyTools.git',
       author=AUTHOR_NAME,
       author_email=AUTHOR_EMAIL,
       packages=find_packages(where="src"),
       package_dir={"": "src"},
       python_requires=">=3.8",
-      install_requires=["numpy>=1.21", "matplotlib>=3.6", "scipy>=1.7"],
+      install_requires=["numpy>=1.21", "matplotlib>=3.6", "scipy>=1.7", "sympy>=1.12"],
       long_description=get_description(),
       long_description_content_type="text/markdown",    
       )

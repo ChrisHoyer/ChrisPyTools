@@ -2,7 +2,10 @@
  ChrisPyTools |version| Documentation
 ######################################
 
-ChrisPyTools is a set of tools and functions that can be used to quickly plot and analyze data. 
+ChrisPyTools is a set of tools and functions to quickly plot and analyze measurement and simulation data:
+consistent matplotlib plots, signal processing and fitting, control theory with sympy transfer functions
+and a few small helpers.
+
 I started the project in 2019 as my personal "Python toolbox," and it has been continuously
 refined and extended since then. I would love to share these functions with you to make your life easier!
 
@@ -21,3 +24,4 @@ refined and extended since then. I would love to share these functions with you 
 
    usage/install
    modules/index
+   examples/index

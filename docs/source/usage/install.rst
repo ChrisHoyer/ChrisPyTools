@@ -32,7 +32,10 @@ The following dependencies are automatically installed with `chrispytools`:
       - rendering plots
     * - `scipy`
       - 1.7
-      - curve fitting (``FitFct_Exp``)
+      - curve fitting, root finding
+    * - `sympy`
+      - 1.12
+      - control theory
 
 From the Python standard library `ast` and `re` are used. The package `cycler`
 is installed together with `matplotlib`.
