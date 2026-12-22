@@ -1,3 +1,5 @@
+import numpy as np
+
 from chrispytools.plot.base import BasePlot, parse_style
 
 
@@ -37,8 +39,8 @@ def PseudoColorPlot(ax, Plot_list, X_label, Y_label, **kwargs):
 
     Returns
     -------
-    matplotlib.axes.Axes
-        The updated axis object with the semi-logarithmic plot rendered.
+    list
+        One ``QuadMesh`` per entry of `Plot_list`, e.g. for a colorbar.
     """
 
     def Process_Plot(ax, plot, Y_label, X_label):
@@ -52,11 +54,11 @@ def PseudoColorPlot(ax, Plot_list, X_label, Y_label, **kwargs):
 
         # rescaling of the y-axis required?
         if len(Y_label) == 3:
-            y_plot = [y_data * Y_label[2] for y_data in y_plot]
+            y_plot = np.asarray(y_plot) * Y_label[2]
 
         # rescaling of the x-axis required?
         if len(X_label) == 3:
-            x_plot = [x_data * X_label[2] for x_data in x_plot]
+            x_plot = np.asarray(x_plot) * X_label[2]
 
         returnval = ax.pcolor(x_plot, y_plot, z_plot, label=plot[3], **userargs)
 

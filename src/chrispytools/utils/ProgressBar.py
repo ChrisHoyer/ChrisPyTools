@@ -5,7 +5,7 @@ def printProgressBar(
     suffix: str = "Complete",
     decimals: int = 1,
     length: int = 50,
-    fill: str = "█",
+    fill: str = "#",
     print_end: str = "\r",
 ) -> None:
     """

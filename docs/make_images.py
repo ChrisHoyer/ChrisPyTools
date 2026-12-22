@@ -32,10 +32,12 @@ IMAGES = {
     ),
     "controltheory/controltheory_basic": ("controltheory", "BodePlot StepResponse"),
     "controltheory/controltheory_analysis": ("controltheory", "NyquistPlot ClosedLoop"),
+    "ads/ads_evaluation": ("ads", "HarmonicBalance StabGain"),
     "mutualsync/mutualsync_basic": ("mutualsync", "DelaySweep"),
     "mutualsync/mutualsync_timeseries": ("mutualsync", "Transient InitialPhaseTime InitialPhaseFreq"),
     "mutualsync/mutualsync_timeseries_chain4": ("mutualsync", "Chain4Phase Chain4Frequency"),
     "mutualsync/mutualsync_nyquist": ("mutualsync", "Nyquist"),
+    "mutualsync/mutualsync_timeseries_ring3": ("mutualsync", "Ring3DelaySweep Ring3Phase"),
 }
 
 

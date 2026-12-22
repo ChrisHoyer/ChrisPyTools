@@ -114,6 +114,17 @@ class SignalTest(unittest.TestCase):
             self.assertEqual(times[0], first)
             self.assertTrue(np.all(periods == 4))
 
+    def test_spectrum_ignores_samples_outside_of_the_axis(self):
+        result = csig.Spectrum_Minimizer([[1e9, 2e9]], [[-5, -30]], Freq_min=1.5e9, Freq_max=2.5e9, Freqsize=3)
+        np.testing.assert_array_equal(result["Max_Spectrum[dBm]"], [np.nan, -30, np.nan])
+        with self.assertRaises(ValueError):
+            csig.Spectrum_Minimizer([[1e9, 2e9]], [[-5, -30]])
+
+    def test_envelope(self):
+        result = csig.MovingFilter(np.arange(8), np.array([0, 2, 0, 3, 0, 2, 0, 1]), "Envelope")
+        np.testing.assert_array_equal(result["YData_max"], [2, 3, 2])
+        np.testing.assert_array_equal(result["XData_min"], [2, 4, 6])
+
 
 if __name__ == "__main__":
     unittest.main()

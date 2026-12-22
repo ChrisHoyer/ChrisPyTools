@@ -30,6 +30,9 @@ extensions = [
 
 napoleon_google_docstring = True
 
+# show defaults as written in the source, not the values of whole numpy arrays
+autodoc_preserve_defaults = True
+
 templates_path = []
 exclude_patterns = []
 

@@ -19,6 +19,8 @@ pip install chrispytools
 
 Requirements: Python 3.8, numpy 1.21, matplotlib 3.6, scipy 1.7 and sympy 1.12, or newer.
 
+Reading Touchstone files also needs scikit-rf 1.9 or newer: `pip install chrispytools[rf]`.
+
 ## Modules
 
 ### `chrispytools.plot`
@@ -142,7 +144,7 @@ The code is in [`examples/controltheory`](examples/controltheory).
 
 Networks of PLLs that synchronize each other over delayed coupling paths: stability analysis in the Laplace domain and simulation in the time domain. Imported separately: `import chrispytools.mutualsync`.
 
-These functions were used for the PhD thesis: C. Hoyer, [*Analysis of the Synchronization of Mutually Delay-Coupled Phase-Locked-Loops in Flat Hierarchy*](https://nbn-resolving.org/urn:nbn:de:bsz:14-qucosa2-910567), dissertation, TU Dresden, 2024.
+These models and scripts were developed in the course of the PhD thesis: C. Hoyer, [*Analysis of the Synchronization of Mutually Delay-Coupled Phase-Locked-Loops in Flat Hierarchy*](https://nbn-resolving.org/urn:nbn:de:bsz:14-qucosa2-910567), dissertation, TU Dresden, 2024.
 
 | Function | Description |
 |---|---|
@@ -169,10 +171,37 @@ These functions were used for the PhD thesis: C. Hoyer, [*Analysis of the Synchr
   </tr>
   <tr>
     <td><img src="docs/source/img/mutualsync/Chain4Phase.png" width="400" alt="Chain4Phase"></td>
+    <td><img src="docs/source/img/mutualsync/Ring3DelaySweep.png" width="400" alt="Ring3DelaySweep"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/source/img/mutualsync/Ring3Phase.png" width="400" alt="Ring3Phase"></td>
   </tr>
 </table>
 
 The code is in [`examples/mutualsync`](examples/mutualsync).
+
+### `chrispytools.ads`
+
+Evaluation of Keysight Advanced Design System (ADS) simulations. Imported separately: `import chrispytools.ads`.
+
+| Function | Description |
+|---|---|
+| `ImportData` | ASCII data file exported from ADS |
+| `Calc_HarmonicBalance` | P1dB, IP2, IP3 and Psat for several frequencies |
+| `Calc_HarmonicBalance_Single` | The same for one frequency, with the extrapolated lines |
+| `ImportS2P` | S, Z and H parameters of a .s2p file |
+| `Calc_StabGain` | K factor, MAG/MSG, Mason's gain and maximum gain |
+| `Calculate_StabCircle` | Stability circles |
+| `MixedModeSparam` | Mixed mode parameters of a four port |
+
+<table>
+  <tr>
+    <td><img src="docs/source/img/ads/HarmonicBalance.png" width="400" alt="HarmonicBalance"></td>
+    <td><img src="docs/source/img/ads/StabGain.png" width="400" alt="StabGain"></td>
+  </tr>
+</table>
+
+The code is in [`examples/ads`](examples/ads).
 
 ### `chrispytools.utils`
 
@@ -183,6 +212,15 @@ Small helpers for scripts and the terminal.
 | `EngNot` | Number to engineering notation (`1500` to `1.5k`) |
 | `RevEngNot` | Engineering notation back to number |
 | `printProgressBar` | Progress bar in the terminal |
+
+RF formulas and RF conversion (the conversion needs scikit-rf):
+
+| Function | Description |
+|---|---|
+| `dBm_to_W`, `dBm_to_mw` | Power in dBm to W or mW |
+| `Network2Sparam` | S parameters of a Touchstone file |
+| `Network2HParam`, `Network2GParam` | H and G parameters, normalized to Z0 |
+| `Network2Zparam` | Z parameters |
 
 ```python
 from chrispytools.utils import EngNot, RevEngNot

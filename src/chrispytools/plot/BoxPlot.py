@@ -45,8 +45,8 @@ def BoxPlot(ax, Plot_list, X_label, Y_label, Legend=True, **kwargs):
 
     Returns
     -------
-    matplotlib.axes.Axes
-        The axis object with the rendered box plots.
+    list
+        One dict of artists per entry of `Plot_list`, see :meth:`~matplotlib.axes.Axes.boxplot`.
     """
 
     def Process_Plot(ax, plot, Y_label, X_label):

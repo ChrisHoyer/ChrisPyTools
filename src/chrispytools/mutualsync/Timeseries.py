@@ -1,7 +1,6 @@
 import time
 
 import numpy as np
-from scipy import signal
 
 from chrispytools.utils import EngNot, printProgressBar
 
@@ -43,7 +42,10 @@ def Perform_Timeseries_Simulation(t_index, dt, results, Osc_Param, Network_Param
         pd_gain = Osc_Param[osc_index]["pd_amplitude"]
 
         if Osc_Param[osc_index]["pd_fct"].upper() == "XOR":
-            return pd_gain * signal.sawtooth(phase_error, width=0.5)
+            # triangle wave between -1 and 1, same as scipy.signal.sawtooth(width=0.5) but much faster for one value
+            cycle = phase_error % (2 * np.pi)
+            rising = cycle < np.pi
+            return pd_gain * ((cycle if rising else 2 * np.pi - cycle) / (np.pi / 2) - 1)
 
         if Osc_Param[osc_index]["pd_fct"].upper() == "SIN":
             return pd_gain * np.sin(phase_error)
@@ -125,10 +127,9 @@ def Perform_Timeseries_Simulation(t_index, dt, results, Osc_Param, Network_Param
             delayed_index = t_index - 1 - delay_steps
             phase_cplg = cplg_theta[delayed_index] if delayed_index >= 0 else 0
 
-            # check if coupling can be established, otherwise the input is zero
-            # NOTE: has no effect, the delayed phase is 0 until then anyway
-            if CheckEnableCplg and t_index <= delay_steps:
-                phase_cplg = 0
+            # no coupling until the first signal has arrived
+            if CheckEnableCplg and delayed_index < 0:
+                continue
 
             # calculate coupling input
             v_add += cplg_gain * PD_Fct(phase_cplg, phase_own, osc_index)
@@ -227,7 +228,8 @@ def Run_Timeseries(
     dt : float
         Time step.
     threshold_steadystate_phase : float, optional
-        Threshold for detection of steady state of the phase.
+        Threshold for detection of steady state of the phase. Both thresholds
+        limit the change per time step, so they depend on `dt`.
     threshold_steadystate_freq : float, optional
         Threshold for detection of steady state of the frequency.
     PrintOutput : bool, optional
@@ -245,7 +247,8 @@ def Run_Timeseries(
     Raises
     ------
     ValueError
-        For unknown PD or LF functions or a delay which is not shorter than `tstop`.
+        For unknown PD or LF functions or a delay which is negative or not shorter
+        than `tstop`.
 
     Examples
     --------
@@ -281,6 +284,15 @@ def Run_Timeseries(
                                     [0, delay2, 0]])}
 
         [time, results, info] = Run_Timeseries(Osc_Param, Network_Param, 2e-6, 1e-9)
+
+    References
+    ----------
+    * C. Hoyer, L. Wetzel, D. Prousalis, J. Wagner, F. Jülicher and F. Ellinger,
+      *Stability Analysis of Mutually Synchronized Spatially Distributed 24 GHz Oscillators*,
+      IEEE I2MTC, 2022.
+    * C. Hoyer, L. Wetzel, D. Prousalis, J. Wagner, F. Jülicher and F. Ellinger,
+      *Entrainment of Mutually Synchronized Spatially Distributed 24 GHz Oscillators*,
+      IEEE Trans. Circuits Syst. I, 2023, https://doi.org/10.1109/TCSI.2023.3264996
     """
     #############################################################################
 
@@ -324,6 +336,9 @@ def Run_Timeseries(
 
     # return dictionary
     results = []
+
+    if np.any(cplg_delay[cplg_gain != 0] < 0):
+        raise ValueError("Coupling delays must not be negative")
 
     # simulation time series
     t = np.arange(0, tstop, dt)
@@ -480,12 +495,6 @@ def Run_Timeseries(
             if not settled or cplg_result["settlingtime"] >= t[-2]:
                 if PrintOutput:
                     print(f"\033[1;31mWARNING - Coupling Path: {osc_index + 1}<->{cplg_index + 1} not settled!\033[0m")
-                cplg_result["success"] = False
-
-            # Check if settling time is before coupling stated
-            if cplg_result["settlingtime"] <= t[cplg_start]:
-                if PrintOutput:
-                    print(f"\033[1;31mWARNING - Coupling Path: {osc_index + 1}<->{cplg_index + 1} settled before activated!\033[0m")
                 cplg_result["success"] = False
 
             # initial phase difference at active coupling

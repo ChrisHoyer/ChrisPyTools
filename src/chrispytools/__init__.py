@@ -8,5 +8,5 @@ AUTHOR_NAME = "Chris Hoyer"
 AUTHOR_EMAIL = "info@chrishoyer.de"
 CYEAR = "2019-2026"
 
-__version__ = "0.6"
+__version__ = "0.7"
 __author__ = "Chris Hoyer <info@chrishoyer.de>"

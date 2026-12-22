@@ -27,7 +27,7 @@ jobs:
     # before anything is tagged or uploaded; installing also checks the dependencies
     - name: Run tests
       run: |
-        pip install .
+        pip install ".[rf]"
         python -m unittest discover tests
 
     - name: Check if version is new

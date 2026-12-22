@@ -10,4 +10,5 @@ This toolbox contains several modules for different purposes.
     sigproc/index
     controltheory/index
     mutualsync/index
+    ads/index
     utils

@@ -34,6 +34,7 @@ setup(
     package_dir={"": "src"},
     python_requires=">=3.8",
     install_requires=["numpy>=1.21", "matplotlib>=3.6", "scipy>=1.7", "sympy>=1.12"],
+    extras_require={"rf": ["scikit-rf>=1.9"]},
     long_description=get_description(),
     long_description_content_type="text/markdown",
 )

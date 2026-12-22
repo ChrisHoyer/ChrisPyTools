@@ -38,10 +38,11 @@ nyquist_model = sync.Calc_linear(
 
 # one curve per delay, only for the state which has a stable pole
 curves = []
-for index, value in enumerate(nyquist_delays):
+for index in range(len(nyquist_delays)):
     for mode, label in (("0.0", "in-phase"), ("1.0", "anti-phase")):
         if nyquist_model[mode]["Stability"][index]:
             response = nyquist_model[mode]["Nyquist_Solution"][index]
+            value = nyquist_model[mode]["Time_Delay"][index]
             name = f"{value * 1e9:.0f} ns, {label}"
             style = f"color=C{index}, linewidth=1"
 

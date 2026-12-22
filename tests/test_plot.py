@@ -138,6 +138,30 @@ class PlotTest(unittest.TestCase):
         cplt.FillPlot(self.ax, x, x, XLimits=[0, 10])
         self.assertEqual(self.ax.collections[0].get_paths()[0].vertices[:, 0].max(), 10)
 
+    def test_scaled_single_marker(self):
+        for function in (cplt.LinearPlot, cplt.SemiLogXPlot, cplt.SemiLogYPlot):
+            ax = plt.subplots()[1]
+            function(ax, [[1.0, 2.0, "m", "marker=x"]], ["x", "", 1000], ["y", "", 10])
+            np.testing.assert_allclose(ax.lines[0].get_xydata(), [[1000, 20]])
+
+    def test_lists_are_accepted(self):
+        cplt.FillPlot(self.ax, [0, 1, 2], [0, 1, 2], [0, 0, 0], XLimits=[0, 1])
+        ax = plt.subplots()[1]
+        grid = [[[[0, 1], [0, 1]], [[0, 0], [1, 1]], [[1, 2], [3, 4]], "m"]]
+        cplt.PseudoColorPlot(ax, grid, ["x", "", 2], ["y", "", 3], Legend=False)
+        self.assertEqual((ax.get_xlim()[1], ax.get_ylim()[1]), (3, 4.5))
+
+    def test_rectangle(self):
+        cplt.RectanglePlot(self.ax, 2, 2, 3, 4)
+        self.assertEqual(self.ax.patches[0].get_bbox().bounds, (1, 1, 2, 4))
+
+    def test_twin_axis_shares_ticks(self):
+        other = self.ax.twinx()
+        other.plot([0, 1], [0, 70], label="b")
+        cplt.LinearPlot(self.ax, [[[0, 1], [0, 3], "a"]], LABEL, LABEL, TwinX=other)
+        self.assertEqual(len(self.ax.get_yticks()), len(other.get_yticks()))
+        self.assertEqual(len(other.get_legend().get_texts()), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

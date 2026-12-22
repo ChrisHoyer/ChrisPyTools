@@ -1,5 +1,3 @@
-import warnings
-
 import numpy as np
 import sympy
 from scipy import optimize, signal
@@ -103,6 +101,15 @@ def Net_2Mutually(
 
         With `debug_return` also ``H_PD``, ``H_prime_PD``, ``Zeros_Success``,
         ``Poles_Success`` and ``Stability``.
+
+    References
+    ----------
+    * C. Hoyer, D. Prousalis, L. Wetzel, R. Riaz, J. Wagner, F. Jülicher and F. Ellinger,
+      *Mutual Synchronization with 24 GHz Oscillators*,
+      IEEE ISCAS, 2021, https://doi.org/10.1109/ISCAS51556.2021.9401555
+    * C. Hoyer, L. Wetzel, D. Prousalis, J. Wagner, F. Jülicher and F. Ellinger,
+      *Mutual Synchronization of Spatially Distributed 24 GHz Oscillators up to Distances of 500 m*,
+      IEEE Trans. Circuits Syst. II, vol. 69, no. 9, 2022, https://doi.org/10.1109/TCSII.2022.3176827
     """
     #############################################################################
 
@@ -239,22 +246,6 @@ def Net_2Mutually(
     zeros = solved_nom.x
     poles = solved_denom.x
 
-    # check solution of zeros
-    nom_error = G_CPLG_CL_nom(solved_nom.x)
-    if not (solved_nom.success) or not (nom_error < stab_tolerance):
-        debug_info = "Phase: " + str(phase_delay)
-        debug_info = debug_info + "\t Nom Error: " + str(nom_error)
-        debug_info = debug_info + "\t Sol: " + str(solved_nom.x)
-        # print(debug_info)
-
-    # check solution of poles
-    denom_error = G_CPLG_CL_denom(solved_denom.x)
-    if not (solved_denom.success) or not (denom_error < stab_tolerance):
-        debug_info = "Phase: " + str(phase_delay)
-        debug_info = debug_info + "\t Denom Error: " + str(denom_error)
-        debug_info = debug_info + "\t Sol: " + str(solved_denom.x)
-        # print(debug_info)
-
     # return zeros and poles
     return_var["Zeros"] = zeros
     return_var["Poles"] = poles
@@ -265,12 +256,22 @@ def Net_2Mutually(
         return_var["Zeros_Success"] = solved_nom.success
         return_var["Poles_Success"] = solved_denom.success
 
-        # Check Pole for Stability
-        return_var["Stability"] = bool(poles < 0.0)
+    # the loop is stable if all roots of 1 + G_open have a negative real part,
+    # a higher order loop filter adds poles which the single root above misses
+    try:
+        num, denom = sympy.fraction(sympy.cancel(sympy.together(G_CPLG_TF_LF)))
+        roots = np.roots([complex(c) for c in sympy.Poly(num + denom, variable).all_coeffs()])
+        stable = bool(np.all(roots.real < 0))
+    except sympy.PolynomialError:
+        # shortcut: not rational (e.g. a dead time in K_LF), only the single pole is checked
+        stable = bool(poles < 0.0)
+
+    if debug_return:
+        return_var["Stability"] = stable
 
     # Return only Stable Frequencies
-    return_var["Network_Freq_Stable"] = OmegaNet * scaletoHz if (poles < 0.0) else float("NaN")
-    return_var["Network_Freq_UnStable"] = OmegaNet * scaletoHz if (poles >= 0.0) else float("NaN")
+    return_var["Network_Freq_Stable"] = OmegaNet * scaletoHz if stable else float("NaN")
+    return_var["Network_Freq_UnStable"] = float("NaN") if stable else OmegaNet * scaletoHz
 
     #############################################################################
     #           Calculate Loop Bandwidth
@@ -319,18 +320,10 @@ def Net_2Mutually(
         # Only where real part is positive
         Nyquist_Sign = [i for i in Nyquist_Sign if np.real(Nyquist_Calc[i]) > Nyquist_Real]
 
-        if len(Nyquist_Sign) > 1:
-            Nyquist_Sign = [i for i in Nyquist_Sign if np.real(Nyquist_Calc[i]) > 0.5]
-
-        if len(Nyquist_Sign) > 1:
-            warnings.warn("Error in Nyquist Point Calculation - Multiple Points close to 1+0j")
-
-        # Save Nyquist Point and Frequency from Real Part to 1
-        if len(Nyquist_Calc[Nyquist_Sign]) == 1:
-            return_var["Nyquist_Point"] = Nyquist_Calc[Nyquist_Sign][0]
-            return_var["Nyquist_Point_Freq"] = np.imag(Nyquist_Omega[Nyquist_Sign][0] * scaletoHz)
-        else:
-            return_var["Nyquist_Point"] = float("NaN")
-            return_var["Nyquist_Point_Freq"] = float("NaN")
+        # several crossings: the one furthest right is the worst, NaN stays if there is none
+        if Nyquist_Sign:
+            worst = max(Nyquist_Sign, key=lambda i: np.real(Nyquist_Calc[i]))
+            return_var["Nyquist_Point"] = Nyquist_Calc[worst]
+            return_var["Nyquist_Point_Freq"] = np.imag(Nyquist_Omega[worst] * scaletoHz)
 
     return return_var

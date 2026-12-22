@@ -60,6 +60,7 @@ def FillPlot(
 
     # limits for x axis
     if XLimits is not None:
+        XAxis, YAxis1 = np.asarray(XAxis), np.asarray(YAxis1)
         Xstart = np.argmin(np.abs(XAxis - XLimits[0]))
         Xstop = np.argmin(np.abs(XAxis - XLimits[1]))
 
@@ -67,7 +68,7 @@ def FillPlot(
         YAxis1 = YAxis1[Xstart : Xstop + 1]
 
         if YAxis2 is not None:
-            YAxis2 = YAxis2[Xstart : Xstop + 1]
+            YAxis2 = np.asarray(YAxis2)[Xstart : Xstop + 1]
 
     if YAxis2 is None:
         YAxis2 = np.zeros(len(YAxis1))

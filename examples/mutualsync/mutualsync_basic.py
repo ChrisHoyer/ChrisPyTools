@@ -34,13 +34,12 @@ delay_model = sync.Calc_linear(
     PrintOutput=False,
 )
 
-# x axis, the same delays as used above
-delay = np.linspace(0, 50e-9, 200)
-
 # one stable (solid) and one unstable (dotted) line per state,
 # "0.0" and "1.0" are the phase difference in units of pi
 curves = []
 for mode, label, color in (("0.0", "in-phase", "C0"), ("1.0", "anti-phase", "C1")):
+    # delays which belong to the results, slightly different from the sweep
+    delay = delay_model[mode]["Time_Delay"]
     stable = delay_model[mode]["Network_Freq_Stable"]
     unstable = delay_model[mode]["Network_Freq_UnStable"]
     curves.append([delay, stable, label + " stable", f"color={color}"])

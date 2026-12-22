@@ -37,6 +37,18 @@ The following dependencies are automatically installed with `chrispytools`:
       - 1.12
       - control theory
 
+Optional dependency, installed with ``pip install chrispytools[rf]``:
+
+.. list-table::
+    :header-rows: 1
+
+    * - Dependency
+      - Minimum version
+      - Used for
+    * - `scikit-rf`
+      - 1.9
+      - reading Touchstone files (`ads.ImportS2P`, RF conversion in `utils`)
+
 From the Python standard library `ast` and `re` are used. The package `cycler`
 is installed together with `matplotlib`.
 

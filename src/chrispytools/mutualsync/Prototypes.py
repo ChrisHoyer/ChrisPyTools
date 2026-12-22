@@ -70,6 +70,15 @@ def Calc_2Cplg_linear(
     -------
     dict
         ``{"m_0": ..., "m_pi": ...}``
+
+    References
+    ----------
+    * C. Hoyer, D. Prousalis, L. Wetzel, R. Riaz, J. Wagner, F. Jülicher and F. Ellinger,
+      *Mutual Synchronization with 24 GHz Oscillators*,
+      IEEE ISCAS, 2021, https://doi.org/10.1109/ISCAS51556.2021.9401555
+    * C. Hoyer, L. Wetzel, D. Prousalis, J. Wagner, F. Jülicher and F. Ellinger,
+      *Mutual Synchronization of Spatially Distributed 24 GHz Oscillators up to Distances of 500 m*,
+      IEEE Trans. Circuits Syst. II, vol. 69, no. 9, 2022, https://doi.org/10.1109/TCSII.2022.3176827
     """
     Solution = Calc_linear(
         time_start,
@@ -159,9 +168,26 @@ def Calc_linear(
     dict
         One dict of lists per locking mode, with the keys of
         :func:`Net_2Mutually` and ``VCO_Freq_Stable``, ``VCO_Freq_UnStable``.
+        The results belong to the delays in ``Time_Delay``, which differ by a few
+        percent from the sweep, because the network frequency is pulled.
         The keys are ``str(mode/pi)``, e.g. ``"0.0"`` and ``"1.0"``.
+
+    References
+    ----------
+    * C. Hoyer, D. Prousalis, L. Wetzel, R. Riaz, J. Wagner, F. Jülicher and F. Ellinger,
+      *Mutual Synchronization with 24 GHz Oscillators*,
+      IEEE ISCAS, 2021, https://doi.org/10.1109/ISCAS51556.2021.9401555
+    * C. Hoyer, L. Wetzel, D. Prousalis, J. Wagner, F. Jülicher and F. Ellinger,
+      *Mutual Synchronization of Spatially Distributed 24 GHz Oscillators up to Distances of 500 m*,
+      IEEE Trans. Circuits Syst. II, vol. 69, no. 9, 2022, https://doi.org/10.1109/TCSII.2022.3176827
+    * C. Hoyer, F. A. Dürrwald, F. Protze, J. Wagner, T. Meister and F. Ellinger,
+      *Self-Organized Synchronization of Mutually Coupled Spatially Distributed 60-GHz PLLs*,
+      IEEE I2MTC, 2024, https://doi.org/10.1109/I2MTC60896.2024.10560789
     """
     #############################################################################
+
+    if Nqy_skip < 1:
+        raise ValueError("Nqy_skip must be >= 1")
 
     # Some Infos
     if PrintOutput:
@@ -297,6 +323,12 @@ def Calc_2Cplg_nonlinear(
     -------
     dict
         ``{"m_0": ..., "m_pi": ...}``
+
+    References
+    ----------
+    * C. Hoyer, D. Prousalis, L. Wetzel, R. Riaz, J. Wagner, F. Jülicher and F. Ellinger,
+      *Mutual Synchronization with 24 GHz Oscillators*,
+      IEEE ISCAS, 2021, https://doi.org/10.1109/ISCAS51556.2021.9401555
     """
     if fitmentset is None:
         # fitment function parameters (from VCO_FreqVolt fit, ISCAS paper)
@@ -384,8 +416,17 @@ def Calc_nonlinear(
     -------
     dict
         Same structure as :func:`Calc_linear`.
+
+    References
+    ----------
+    * C. Hoyer, D. Prousalis, L. Wetzel, R. Riaz, J. Wagner, F. Jülicher and F. Ellinger,
+      *Mutual Synchronization with 24 GHz Oscillators*,
+      IEEE ISCAS, 2021, https://doi.org/10.1109/ISCAS51556.2021.9401555
     """
     #############################################################################
+
+    if Nqy_skip < 1:
+        raise ValueError("Nqy_skip must be >= 1")
 
     # Some Infos
     if PrintOutput:

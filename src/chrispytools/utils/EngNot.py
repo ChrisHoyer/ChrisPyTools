@@ -85,7 +85,7 @@ def RevEngNot(x):
     pos_postfixes = ["k", "M", "G", "T", "P", "E", "Z", "Y"]
     neg_postfixes = ["m", "u", "n", "p", "f", "a", "z", "y"]
 
-    num_postfix = x[-1]
+    num_postfix = x[-1:]
 
     if num_postfix in pos_postfixes:
         num = float(x[:-1])

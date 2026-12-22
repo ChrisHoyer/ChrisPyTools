@@ -2,6 +2,7 @@ import io
 import unittest
 
 import numpy as np
+import sympy
 
 import chrispytools.mutualsync as sync
 
@@ -135,6 +136,71 @@ class TimeSeries(unittest.TestCase):
         for kwargs in ({"lf_fct": "2_RC"}, {"delay": 1.0}):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 self.run_pair(tstop=1e-7, **kwargs)
+
+
+class Stability(unittest.TestCase):
+    s = sympy.Symbol("s", complex=True)
+
+    def solve(self, delay=0.0, **kwargs):
+        return sync.Calc_linear(time_start=delay, time_end=delay, time_points=1, Div_N=512, s=self.s, PrintOutput=False, **kwargs)
+
+    def test_higher_order_loop_filter(self):
+        # loop gain * tau = 15: a second order filter makes the loop unstable
+        for order, stable in ((1, True), (2, False)):
+            result = self.solve(K_LF=1 / (1 + self.s * 1e-6) ** order)
+            self.assertIs(result["0.0"]["Stability"][0], stable)
+            self.assertEqual(np.isnan(result["0.0"]["Network_Freq_Stable"][0]), not stable)
+
+    def test_loop_filter_with_dead_time(self):
+        result = self.solve(K_LF=sympy.exp(-self.s * 1e-12), Nqy_skip=1)
+        self.assertIs(result["0.0"]["Stability"][0], True)
+
+    def test_nyquist_point_with_several_crossings(self):
+        result = self.solve(
+            delay=2e-6,
+            VCO_freq0=2 * np.pi * 23.5e9,
+            K_LF=1 / (1 + self.s * 150e-9),
+            Nqy_freq=np.linspace(1e3, 20e6, 20000),
+            Nqy_skip=1,
+        )
+        self.assertAlmostEqual(np.real(result["0.0"]["Nyquist_Point"][0]), 1.093, places=2)
+
+    def test_other_coupling_functions(self):
+        for coupling in ("-cos", "sawtooth"):
+            result = sync.Calc_linear(time_points=3, coupling_function=coupling, PrintOutput=False)
+            self.assertTrue(np.all(np.isfinite(result["0.0"]["Network_Freq"])))
+
+    def test_nonlinear(self):
+        result = sync.Calc_2Cplg_nonlinear(time_points=3, PrintOutput=False)
+        self.assertEqual(set(result), {"m_0", "m_pi"})
+        self.assertTrue(np.all(np.isfinite(result["m_0"]["VCO_Freq_Stable"]) != np.isfinite(result["m_0"]["VCO_Freq_UnStable"])))
+        self.assertEqual(len(sync.Calc_nonlinear(time_points=3, PrintOutput=False)["0.0"]["Network_Freq"]), 3)
+
+    def test_skip_must_be_positive(self):
+        for function in (sync.Calc_linear, sync.Calc_nonlinear):
+            with self.assertRaises(ValueError):
+                function(time_points=1, Nqy_skip=0, PrintOutput=False)
+
+
+class Coupling(unittest.TestCase):
+    def test_settled_before_the_delay_has_passed_is_a_success(self):
+        # one way coupling, B settles about 2us after the 5us delay
+        parameters = oscillators()
+        parameters[0]["pd_amplitude"] = 0
+        network = {"cplg_gain": np.array([[0, 0], [1, 0]]), "cplg_delay": np.array([[0, 0], [5e-6, 0]])}
+        info = sync.Run_Timeseries(parameters, network, 20e-6, 1e-9, PrintOutput=False)[2]
+        self.assertLess(info[0]["settlingtime"], 5e-6)
+        self.assertTrue(info[0]["success"])
+
+    def test_enable_coupling_at_delay(self):
+        results = sync.Run_Timeseries(oscillators(), pair(1e-7), 3e-7, 1e-9, PrintOutput=False, EnableCouplingAtDelay=True)[1]
+        # free running until the first signal arrives
+        np.testing.assert_allclose(results[0]["angular_frequency"][1:101], OMEGA)
+        self.assertFalse(np.isclose(results[0]["angular_frequency"][102], OMEGA))
+
+    def test_negative_delay(self):
+        with self.assertRaises(ValueError):
+            sync.Run_Timeseries(oscillators(), pair(-1e-9), 1e-7, 1e-9, PrintOutput=False)
 
 
 if __name__ == "__main__":

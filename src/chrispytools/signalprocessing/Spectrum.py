@@ -108,7 +108,9 @@ def Spectrum_Minimizer(
     total = np.zeros((len(Freq_Matrix), Freqsize))
     count = np.zeros_like(total)
     for row, (freqs, mags) in enumerate(zip(Freq_Matrix, Mag_Matrix)):
-        valid = ~np.isnan(freqs) & ~np.isnan(mags) & (mags != nanvalue)
+        valid = ~np.isnan(mags) & (mags != nanvalue)
+        # also drops NaN frequencies and samples outside of the axis
+        valid &= (freqs >= Freq_min) & (freqs <= Freq_max)
         index = np.argmin(np.abs(freqs[valid, None] - Freq), axis=1)
         np.add.at(total[row], index, mags[valid])
         np.add.at(count[row], index, 1)
