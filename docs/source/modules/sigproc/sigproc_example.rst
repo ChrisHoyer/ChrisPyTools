@@ -1,6 +1,13 @@
 Signal Processing Examples
 ===========================
 
+Fitting and Filtering
+---------------------
+
+.. literalinclude:: ../../../../examples/sigproc_analysis.py
+   :language: python
+   :linenos:
+
 Moving Filter
 --------------
 

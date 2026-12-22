@@ -15,10 +15,27 @@ Dependencies
 
 The following dependencies are automatically installed with `chrispytools`:
 
-- **Python Standard Libraries**: `sys`, `os`, `io`, `math`, `typing`, `logging`
-- **External Libraries**:
-    - `matplotlib` - for rendering plots
-    - `numpy` - for math
+.. list-table::
+    :header-rows: 1
+
+    * - Dependency
+      - Minimum version
+      - Used for
+    * - Python
+      - 3.8
+      -
+    * - `numpy`
+      - 1.21
+      - math
+    * - `matplotlib`
+      - 3.6
+      - rendering plots
+    * - `scipy`
+      - 1.7
+      - curve fitting (``FitFct_Exp``)
+
+From the Python standard library `ast` and `re` are used. The package `cycler`
+is installed together with `matplotlib`.
 
 
 Usage

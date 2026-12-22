@@ -175,3 +175,39 @@ def Digitalize_Data( data, clock, chipselect=[], edge_trigger="rising",
             return (binary_data, debug_return)
         
     return binary_data
+
+
+def Extract_DigitalClock(WaveX, WaveY, edge_trigger="rising", trigger_val=0.5,
+                         threshold_high=0.01, threshold_low=0):
+    """
+    Extract the clock period from an analog clock waveform.
+
+    Parameters
+    ----------
+    WaveX, WaveY : array_like
+        Time and value of the analog signal.
+    edge_trigger : {'rising', 'falling'}, optional
+        Which edges are used.
+    trigger_val : float, optional
+        Level of the edge detection on the digitized signal (0 and 1).
+    threshold_high, threshold_low : float, optional
+        Schmitt-trigger thresholds, see :func:`Digitalize_Data`. Samples in
+        between are ignored.
+
+    Returns
+    -------
+    [XClk, YClk] : list of ndarray
+        Time of the edges, starting with the second one, and the time since
+        the previous edge.
+    """
+    if edge_trigger not in ("rising", "falling"):
+        raise ValueError("edge_trigger must be 'rising' or 'falling'")
+    digital, errors = Digitalize_Data(WaveY, [], onlyDigi=True,
+                                      threshold_high=threshold_high,
+                                      threshold_low=threshold_low)
+    WaveX = np.delete(np.asarray(WaveX), errors)
+    high = np.delete(digital, errors) > trigger_val
+    if edge_trigger == "falling":
+        high = ~high
+    times = WaveX[np.where(~high[:-1] & high[1:])[0]]
+    return [times[1:], np.diff(times)]

@@ -1,6 +1,5 @@
-[![Build and Release on GitHub](https://github.com/ChrisHoyer/ChrisPyTools/actions/workflows/publish-github.yml/badge.svg)](https://github.com/ChrisHoyer/ChrisPyTools/actions/workflows/publish-github.yml)
+[![Release](https://github.com/ChrisHoyer/ChrisPyTools/actions/workflows/release.yml/badge.svg)](https://github.com/ChrisHoyer/ChrisPyTools/actions/workflows/release.yml)
 ![GitHub Release](https://img.shields.io/github/v/release/ChrisHoyer/ChrisPyTools)
-[![Build and Release on PyPi](https://github.com/ChrisHoyer/ChrisPyTools/actions/workflows/publish-pypi.yml/badge.svg)](https://github.com/ChrisHoyer/ChrisPyTools/actions/workflows/publish-pypi.yml)
 [![PyPI Release](https://img.shields.io/pypi/v/ChrisPyTools.svg)](https://pypi.org/project/ChrisPyTools/)
 [![Documentation Status](https://readthedocs.org/projects/chrispytools/badge/?version=latest)](https://chrispytools.readthedocs.io/latest)
 
@@ -14,6 +13,24 @@ To install `chrispytools`, use the following command:
 
 ```bash
 pip install chrispytools
+```
+
+Requirements: Python 3.8, numpy 1.21, matplotlib 3.6 and scipy 1.7, or newer.
+
+## Functions
+
+| Module | Functions |
+|---|---|
+| `chrispytools.plot` | `LinearPlot`, `SemiLogXPlot`, `SemiLogYPlot`, `BarPlot`, `BarHPlot`, `BoxPlot`, `HistogramPlot`, `PseudoColorPlot`, `FillPlot`, `RectanglePlot`, `VLinePlot`, `HLinePlot` |
+| `chrispytools.signalprocessing` | `MovingFilter`, `FrequencyFiltering`, `Digitalize_Data`, `Extract_DigitalClock`, `Average`, `LimitDataset`, `XYZ_Plot`, `FindPoint_NextValue`, `FindPoint_FitFct`, `Linearization_Point`, `FitFct_Exp`, `CMPLX2Format`, `Spectrum_Minimizer` |
+| `chrispytools.utils` | `EngNot`, `RevEngNot`, `printProgressBar` |
+
+## Development
+
+Run the tests from the repository root:
+
+```bash
+python -m unittest discover tests
 ```
 
 ## Examples - Plotting
